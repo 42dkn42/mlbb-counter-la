@@ -1,0 +1,12 @@
+{
+  "name": "DKN MLBB Counter Lab",
+  "short_name": "DKN MLBB",
+  "description": "Türkçe MLBB draft ve karşı seçim aracı",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090e1b",
+  "theme_color": "#0b1020",
+  "lang": "tr",
+  "icons": []
+}
