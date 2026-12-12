@@ -11,6 +11,7 @@ Türkçe, mobil öncelikli Mobile Legends: Bang Bang draft ve karşı seçim ara
 - Kahraman + koridor + rütbe bazlı oynanmış build kayıtları
 - Meta sıralaması: kazanma, yasaklama ve seçilme oranları; düşük örneklem uyarısı
 - Türkçe eşya kataloğu: özellikler, pasif/aktif açıklamalar ve kategori alanları (API yanıtında mevcutsa)
+- Tarayıcıda saklanan 6 yuvalı kişisel eşya dizilim oluşturucu; ölçülmüş build verisinden ayrı etiketlenir
 - Rakip kahramanların yetenek metinlerinden anahtar kelime çıkaran editoryal eşya karşılıkları (ölçülmüş maç istatistiği değildir)
 - Yama listesi ve seçilen sürüm için ayrıntılı notlar, yeni kahramanlar ve denge değişiklikleri (API yanıtında mevcutsa)
 - GitHub Actions ile JavaScript/HTML statik doğrulaması
