@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 const base = 'https://mlbbdex.com/api/v1';
 async function get(path) {
   const response = await fetch(base+'/'+path, {
@@ -10,6 +11,10 @@ async function get(path) {
 const [heroesPayload, itemsPayload, patchesPayload, rankingsPayload, emblemsPayload, spellsPayload] = await Promise.all([
   get('heroes'), get('items?locale=en'), get('patches'), get('rankings'), get('emblems?locale=en'), get('spells?locale=en')
 ]);
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const translationMatch = html.match(/const itemTranslations=(\\{[\\s\\S]*?\\n\\};)/);
+if (!translationMatch) throw new Error('Türkçe eşya çeviri sözlüğü bulunamadı');
+const translations = new Function('return '+translationMatch[1])();
 const heroes = heroesPayload.data || [];
 const items = itemsPayload.data || [];
 const patches = patchesPayload.data || [];
@@ -33,6 +38,13 @@ for (const name of wanted) {
   if (match) console.log('Karşı eşya metni '+name+': '+JSON.stringify({slug:match.slug,summary:match.summary,bonus:match.bonus,passive:match.passive,active:match.active}).slice(0,650));
 }
 if (missingItems.length) throw new Error('Karşı eşya kurallarında katalogda bulunmayan adlar: '+missingItems.join(', '));
+const itemSlugs = new Set(items.map(item => item.slug));
+const unknownTranslations = Object.keys(translations).filter(slug => !itemSlugs.has(slug));
+if (unknownTranslations.length) throw new Error('Türkçe çeviri sözlüğünde API kataloğunda bulunmayan eşya slugları: '+unknownTranslations.join(', '));
+for (const [slug, fields] of Object.entries(translations)) {
+  if (!fields.summary || !(fields.bonus || fields.passive || fields.active)) throw new Error(slug+' çeviri kaydı eksik alan içeriyor');
+}
+console.log('API kataloğuyla eşleşen Türkçe editoryal çeviri: '+Object.keys(translations).length+'/'+items.length+' eşya');
 const heroSlug = heroes[0]?.slug || 'argus';
 const [profile,counters,builds] = await Promise.all([
   get('heroes/'+encodeURIComponent(heroSlug)),
