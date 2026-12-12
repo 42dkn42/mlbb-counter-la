@@ -12,7 +12,7 @@ const [heroesPayload, itemsPayload, patchesPayload, rankingsPayload, emblemsPayl
   get('heroes'), get('items?locale=en'), get('patches'), get('rankings'), get('emblems?locale=en'), get('spells?locale=en')
 ]);
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const translationMatch = html.match(/const itemTranslations=(\\{[\\s\\S]*?\\n\\};)/);
+const translationMatch = html.match(/const itemTranslations=(\{[\s\S]*?\n\};)/);
 if (!translationMatch) throw new Error('Türkçe eşya çeviri sözlüğü bulunamadı');
 const translations = new Function('return '+translationMatch[1])();
 const heroes = heroesPayload.data || [];
