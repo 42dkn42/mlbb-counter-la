@@ -39,21 +39,21 @@ assert.ok(source.includes('normalizeSearch(x.join(\' \'))'), 'Sözlük araması 
 assert.ok(source.includes('function formatRate(value)'), 'Eksik meta oranları güvenli biçimde gösterilmeli.');
 assert.ok(source.includes('formatRate(h.winRate)'), 'Kazanma oranı güvenli biçimlendirilmeli.');
 assert.equal((source.match(/\$\('refreshItemCounters'\)\.addEventListener\('click',loadItemCounters\);/g)||[]).length,1,'Eşya yenileme düğmesine tek olay dinleyicisi bağlanmalı.');
-assert.ok(sw.includes("dkn-mlbb-shell-v34"), 'PWA önbellek sürümü beklenen sürümde olmalı.');
+assert.ok(sw.includes("dkn-mlbb-shell-v35"), 'PWA önbellek sürümü beklenen sürümde olmalı.');
 assert.ok(source.includes('Kısmi Türkçe editoryal'), 'Eşya çevirilerinin kapsamı açıkça belirtilmeli.');
 assert.ok(source.includes('patchNotes') && source.includes('balance_changes'), 'Yama alanları için Türkçe etiketler genişletilmeli.');
 assert.ok(source.includes("'created_at','updated_at'"), 'Yama ayrıntılarında teknik metadata gizlenmeli.');
 const translationsMatch = source.match(/const itemTranslations=(\{[\s\S]*?\n\};)/);
 assert.ok(translationsMatch, 'Karşı eşya Türkçe çeviri sözlüğü bulunmalı.');
 const translations = new Function('return '+translationsMatch[1])();
-assert.equal(Object.keys(translations).length, 14, '14 karşı eşya çeviri kaydı korunmalı.');
+const extensionMatch = source.match(/Object.assign\\(itemTranslations,(\\{[\\s\\S]*?\\})\\);/);\nassert.ok(extensionMatch, 'Genişletilmiş Türkçe eşya sözlüğü bulunmalı.');\nconst extendedTranslations = new Function('return '+extensionMatch[1])();\nObject.assign(translations, extendedTranslations);\nassert.equal(Object.keys(translations).length, 102, '102 eşyanın tamamında Türkçe ad ve özet bulunmalı.');
 for (const [slug, fields] of Object.entries(translations)) {
-  assert.ok(fields.summary, slug+' için Türkçe özet bulunmalı.');
+  assert.ok(fields.summary && fields.nameTr, slug+' için Türkçe ad ve özet bulunmalı.');
   assert.ok(fields.bonus || fields.passive || fields.active, slug+' için en az bir Türkçe etki alanı bulunmalı.');
 }
 assert.ok(source.includes("labels[value.toLocaleLowerCase('en-US')]"), 'Eşya kategorileri büyük/küçük harften bağımsız Türkçeleştirilmeli.');
 assert.ok(source.includes('itemTranslations[item.slug]?') && source.includes('Kısmi Türkçe editoryal'), 'Eşya ayrıntısında kısmi çeviri etiketi gösterilmeli.');
-assert.ok(source.includes('function itemDisplayValue(item,field,fallback)'), 'Türkçe eşya alanları için güvenli kaynak yedeklemeli çeviri yardımcısı bulunmalı.');
+assert.ok(source.includes('function itemDisplayValue(item,field,fallback)') && source.includes('function trStats(value)'), 'Türkçe eşya alanları için güvenli kaynak yedeklemeli çeviri yardımcısı bulunmalı.');
 assert.ok(source.includes("itemDisplayValue(x,'summary'") && source.includes("itemDisplayValue(x,'passive'") && source.includes("itemDisplayValue(item,'bonus'"), 'Eşya kartları ve ayrıntıları mevcut Türkçe çevirileri gerçekten göstermeli.');
 assert.ok(source.includes('Toplam Fiziksel Savunmanın %2’si') && source.includes('kahraman seviyen × 120'), 'Blade Armor ve Rose Gold Meteor formülleri kaynakla uyumlu olmalı.');
 assert.ok(source.includes('5 + kahraman seviyen başına 1 Büyü Savunması'), 'Radiant Armor seviye katsayısını göstermeli.');
