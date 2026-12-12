@@ -65,7 +65,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=h=>h?.slug||h?.id||'';
 const name=h=>h?.name||h?.localized_name||h?.slug||'Bilinmeyen';
-function normalizeSearch(value){return String(value??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/ı/g,'i').trim()}
+function normalizeSearch(value){return String(value??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim()}
 const arr=d=>Array.isArray(d)?d:(Array.isArray(d?.data)?d.data:[]);
 async function api(path){const r=await fetch(API+path,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 function setStatus(ok,msg){$('statusDot').className='dot'+(ok?' ok':'');$('statusText').textContent=msg}
