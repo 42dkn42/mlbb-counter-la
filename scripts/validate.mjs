@@ -14,8 +14,11 @@ new Function(source);
 const ids = html.split('id="').slice(1).map(part => part.split('"', 1)[0]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 assert.deepEqual([...new Set(duplicates)], [], 'HTML id değerleri benzersiz olmalı.');
-assert.ok(html.includes('profileNavBtn') && html.includes('profile-builds') && html.includes('profile-skills') && html.includes('profile-counters'), 'Kahraman detayında dizilim, yetenek ve karşı eşya sekmeleri bulunmalı.');
-assert.ok(html.includes("/heroes/'+encodeURIComponent(id)+'/builds") && html.includes('profileCounterResults'), 'Kahraman detayında gerçek dizilim ve karşı eşya alanları bulunmalı.');
+assert.ok(html.includes('profileNavBtn') && html.includes('profile-builds') && html.includes('profile-skills') && html.includes('profile-counters') && html.includes('profile-matchups'), 'Kahraman detayında dizilim, yetenek, karşı eşya ve eşleşme sekmeleri bulunmalı.');
+assert.ok(html.includes("/heroes/'+encodeURIComponent(id)+'/builds") && html.includes('profileCounterResults') && html.includes('profileMatchupResults'), 'Kahraman detayında gerçek dizilim, karşı eşya ve eşleşme alanları bulunmalı.');
+assert.ok(html.includes('group.strong') && html.includes('group.weak') && html.includes('advantage'), 'Kahraman eşleşmeleri güçlü/zayıf ölçüm listelerini kullanmalı.');
+assert.ok(html.includes('matchupHeroCard') && html.includes('matchupPortrait'), 'Eşleşme kartlarında kahraman görselleri bulunmalı.');
+assert.ok(html.includes('buildItemVisual') && html.includes('itemVisual'), 'Dizilim ve karşı eşya kartlarında eşya görselleri bulunmalı.');
 
 for (const required of ['heroGrid','enemySlots','allySlots','itemCounterResults','patchDetailOverlay','profileOverlay','rankingList']) {
   assert.ok(html.includes('id="'+required+'"'), 'Eksik arayüz öğesi: '+required);
@@ -41,7 +44,7 @@ assert.ok(source.includes('normalizeSearch(x.join(\' \'))'), 'Sözlük araması 
 assert.ok(source.includes('function formatRate(value)'), 'Eksik meta oranları güvenli biçimde gösterilmeli.');
 assert.ok(source.includes('formatRate(h.winRate)'), 'Kazanma oranı güvenli biçimlendirilmeli.');
 assert.equal((source.match(/\$\('refreshItemCounters'\)\.addEventListener\('click',loadItemCounters\);/g)||[]).length,1,'Eşya yenileme düğmesine tek olay dinleyicisi bağlanmalı.');
-assert.ok(sw.includes("dkn-mlbb-shell-v36"), 'PWA önbellek sürümü beklenen sürümde olmalı.');
+assert.ok(sw.includes("dkn-mlbb-shell-v37"), 'PWA önbellek sürümü beklenen sürümde olmalı.');
 assert.ok(source.includes('Kısmi Türkçe editoryal'), 'Eşya çevirilerinin kapsamı açıkça belirtilmeli.');
 assert.ok(source.includes('patchNotes') && source.includes('balance_changes'), 'Yama alanları için Türkçe etiketler genişletilmeli.');
 assert.ok(source.includes("'created_at','updated_at'"), 'Yama ayrıntılarında teknik metadata gizlenmeli.');
