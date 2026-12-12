@@ -1,332 +1,834 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090d18">
-<meta name="description" content="Mobile Legends kahraman rehberi, draft analiz, counter ve eşya rehberi.">
-<title>MLBB TACTICS — Counter Lab</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DKN MLBB">
+<meta name="description" content="DKN MLBB Counter Lab — Türkçe kahraman, draft, karşı seçim ve eşya analiz aracı.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>DKN MLBB Counter Lab</title>
 <style>
-:root{
- --bg:#090d18;--panel:#111a2b;--panel2:#172238;--line:#293852;--text:#f4f6fb;
- --muted:#9aa9c0;--gold:#f4c66a;--gold2:#ffe4a3;--cyan:#69d9e8;--red:#ff7186;
- --green:#6ee0b0;--shadow:0 18px 50px #0006;--radius:20px;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(ellipse at 80% -10%,#26385a 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-button,input,select{font:inherit}
-button{cursor:pointer}
-a{color:inherit}
-.topbar{position:sticky;top:0;z-index:20;background:#090d18eF;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff12;padding:12px max(16px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
-.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#ffe5a2,#b77c2f 55%,#5b3b23);display:grid;place-items:center;color:#1b1720;font-size:23px;box-shadow:0 5px 22px #d59d4933}
-.brand strong{display:block;font-size:15px;letter-spacing:1.7px}
-.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:3px}
-.top-actions{display:flex;align-items:center;gap:8px}
-.icon-btn{border:1px solid var(--line);background:#121d30;color:var(--text);border-radius:12px;width:42px;height:42px;font-size:18px}
-.wrap{max-width:1160px;margin:auto;padding:24px 18px 110px}
-.hero-banner{position:relative;overflow:hidden;border:1px solid #d4ad5c55;border-radius:28px;padding:28px 26px;background:linear-gradient(112deg,#1b2a43 0%,#172139 48%,#30233a 100%);box-shadow:var(--shadow);min-height:205px}
-.hero-banner:before{content:"";position:absolute;width:290px;height:290px;border-radius:50%;right:4%;top:-145px;border:1px solid #f3cc7c33;box-shadow:0 0 0 25px #f3cc7c08,0 0 0 55px #f3cc7c06}
-.hero-banner:after{content:"⚔";position:absolute;right:9%;top:22px;font-size:150px;line-height:1;color:#f4c66a18;transform:rotate(-12deg);pointer-events:none}
-.eyebrow{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase}
-.hero-banner h1{font-size:clamp(28px,5vw,46px);line-height:1.06;max-width:600px;margin:10px 0 10px;letter-spacing:-1.5px}
-.hero-banner p{max-width:520px;color:#bac6d9;font-size:14px;line-height:1.65;margin:0}
-.banner-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px;position:relative;z-index:1}
-.btn{border:1px solid transparent;border-radius:12px;padding:12px 16px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:.18s}
-.btn:active{transform:scale(.98)}
-.btn-primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#201a13;box-shadow:0 7px 20px #e9b65b22}
-.btn-secondary{background:#ffffff0c;border-color:#ffffff20;color:#f7f2e7}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 26px}
-.stat{background:linear-gradient(145deg,#131e31,#101827);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.stat b{display:block;color:var(--gold2);font-size:22px;letter-spacing:-.5px}
-.stat span{font-size:10px;color:var(--muted);letter-spacing:.7px;text-transform:uppercase}
-.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 13px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{white-space:nowrap;border:1px solid var(--line);border-radius:30px;padding:10px 15px;background:#111a2b;color:#aab8ce;font-size:12px;font-weight:700}
-.tab.active{background:#f4c66a;color:#211a10;border-color:#f4c66a}
-.view{display:none}.view.active{display:block}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:22px 0 14px}
-.section-head h2{font-size:21px;margin:0;letter-spacing:-.5px}
-.section-head p{color:var(--muted);font-size:12px;margin:5px 0 0;line-height:1.5}
-.panel{background:linear-gradient(145deg,#131e31,#101827);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 10px 30px #0002}
-.toolbar{display:grid;grid-template-columns:minmax(180px,1fr) 180px 150px;gap:9px;margin-bottom:14px}
-.field{width:100%;border:1px solid #34445f;background:#0c1423;color:var(--text);border-radius:12px;padding:13px 14px;outline:none;font-size:13px;min-width:0}
-.field:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f4c66a18}
-.hero-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
-.hero-card{position:relative;overflow:hidden;text-align:left;border:1px solid #2a3a54;background:linear-gradient(155deg,#1b2a42,#111a2b 72%);border-radius:16px;padding:0;color:var(--text);min-width:0;transition:.2s}
-.hero-card:hover{transform:translateY(-3px);border-color:#c99f58;box-shadow:0 10px 26px #0005}
-.portrait{height:112px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 55%,#647b9c55,transparent 48%),linear-gradient(145deg,#263d5d,#182237)}
-.portrait:before{content:"";position:absolute;width:105px;height:105px;border:1px solid #f4c66a44;transform:rotate(45deg);border-radius:24px}
-.portrait .sigil{font-size:42px;font-weight:900;letter-spacing:-3px;color:#f7d993;text-shadow:0 4px 20px #f4c66a55;z-index:1}
-.portrait .role-mark{position:absolute;right:8px;top:8px;font-size:15px;z-index:2}
-.hero-meta{padding:10px 10px 12px}
-.hero-meta b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hero-meta small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
-.fav{position:absolute;z-index:3;top:7px;left:7px;border:0;border-radius:50%;width:27px;height:27px;background:#07101dbb;color:#b9c5d6;font-size:14px}
-.fav.on{color:#ffd16e}
-.empty{color:var(--muted);font-size:13px;text-align:center;padding:28px 10px}
-.split{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
-.draft-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-.slot label{display:block;font-size:10px;color:var(--muted);margin:0 0 6px 3px}
-.slot select{width:100%;min-width:0;border:1px solid #34445f;background:#0c1423;color:white;border-radius:11px;padding:12px 7px;font-size:11px}
-.draft-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.results{margin-top:14px}
-.result{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #2b3b55;background:#17243a;border-radius:14px;margin-top:9px}
-.result-rank{width:30px;height:30px;border-radius:10px;background:#f4c66a;color:#251d12;display:grid;place-items:center;font-weight:900;font-size:12px;flex:none}
-.result-main{min-width:0;flex:1}
-.result-main b{font-size:13px}
-.result-main small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.result-score{color:var(--gold2);font-size:12px;font-weight:800;white-space:nowrap}
-.note{color:var(--muted);font-size:11px;line-height:1.6;margin-top:12px}
-.item-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.item-card{border:1px solid var(--line);border-radius:15px;background:#152138;padding:14px}
-.item-icon{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#526a8b,#263a59);display:grid;place-items:center;font-size:19px;margin-bottom:10px}
-.item-card b{display:block;font-size:12px}
-.item-card p{font-size:11px;line-height:1.5;color:var(--muted);margin:6px 0 0}
-.quick-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.quick-link{border:1px solid var(--line);border-radius:14px;background:#152138;padding:14px;text-decoration:none}
-.quick-link b{display:block;font-size:12px}
-.quick-link small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
-.modal-backdrop{position:fixed;inset:0;z-index:50;background:#030711c9;backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;padding:16px}
-.modal-backdrop.show{display:flex}
-.modal{width:min(620px,100%);max-height:88vh;overflow:auto;background:#111b2e;border:1px solid #3a4a65;border-radius:24px 24px 18px 18px;padding:20px;box-shadow:var(--shadow)}
-.modal-top{display:flex;justify-content:space-between;gap:12px;align-items:start}
-.modal-hero{display:flex;align-items:center;gap:14px}
-.modal-avatar{width:78px;height:78px;border-radius:20px;display:grid;place-items:center;background:radial-gradient(circle,#647b9c,#1b2a42);border:1px solid #f4c66a66;color:#ffe0a0;font-size:28px;font-weight:900}
-.modal h2{margin:0;font-size:23px}
-.modal p{color:var(--muted);font-size:12px;line-height:1.6}
-.modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
-.close{border:1px solid var(--line);background:#1a2941;color:white;border-radius:11px;width:38px;height:38px;font-size:18px}
-.bottom-nav{display:none}
-footer{text-align:center;color:#718099;font-size:10px;padding:28px 10px 10px;line-height:1.7}
-@media(max-width:850px){.hero-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.split{grid-template-columns:1fr}}
-@media(max-width:600px){
- .topbar{padding:10px 14px}.brand-mark{width:38px;height:38px}.brand strong{font-size:13px}
- .wrap{padding:16px 13px 105px}.hero-banner{padding:23px 19px;min-height:220px;border-radius:22px}.hero-banner:after{right:3%;top:60px;font-size:105px}
- .hero-banner h1{max-width:300px}.hero-banner p{max-width:300px;font-size:12px}
- .stats{grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 18px}.stat{padding:12px}.stat b{font-size:19px}
- .tabs{display:none}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}
- .hero-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.portrait{height:92px}.portrait .sigil{font-size:34px}
- .hero-meta{padding:9px 8px 10px}.hero-meta b{font-size:11px}
- .draft-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.slot:last-child{grid-column:1/-1}
- .item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px;border-radius:17px}
- .section-head{margin:18px 0 12px}.section-head h2{font-size:18px}
- .bottom-nav{display:flex;position:fixed;z-index:30;bottom:0;left:0;right:0;padding:9px 7px calc(9px + env(safe-area-inset-bottom));background:#0b1220f2;border-top:1px solid #ffffff16;backdrop-filter:blur(18px);justify-content:space-around}
- .bottom-nav button{border:0;background:transparent;color:#8796ad;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:60px}
- .bottom-nav button span{font-size:19px}.bottom-nav button.active{color:var(--gold)}
- .modal-backdrop{padding:8px}.modal{padding:17px}
-}
+:root{color-scheme:dark;--bg:#090e1b;--panel:#111a2c;--panel2:#172238;--line:#263550;--text:#edf3ff;--muted:#9eacc4;--cyan:#58d5e8;--gold:#f2c46d;--green:#72d6a0;--red:#ff8585;--radius:18px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#1c3150 0,transparent 42%),var(--bg);color:var(--text);min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(80px + env(safe-area-inset-bottom))}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.brand{display:flex;gap:12px;align-items:center}.mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#5ee2ed,#5975ef);display:grid;place-items:center;color:#07111f;font-weight:1000;font-size:19px;box-shadow:0 8px 28px #4dd5ed30}.brand h1{font-size:18px;letter-spacing:.4px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:1.7px}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}.dot.ok{background:var(--green)}.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 15px;scrollbar-width:none}.tab{white-space:nowrap;border:1px solid var(--line);background:#111a2c;color:var(--muted);padding:10px 15px;border-radius:12px;font-size:13px}.tab.active{background:#203650;border-color:#3c8294;color:#e9fcff}.hero{border:1px solid #28415e;background:linear-gradient(115deg,#14243a,#101a2b 70%);border-radius:24px;padding:25px;display:grid;grid-template-columns:1.5fr .8fr;gap:20px;overflow:hidden}.eyebrow{font-size:11px;color:var(--cyan);letter-spacing:2px;font-weight:800}.hero h2{font-size:clamp(25px,4vw,39px);line-height:1.08;margin:10px 0}.hero p{color:var(--muted);line-height:1.6;max-width:650px;font-size:14px}.heroStats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-content:center}.stat{background:#ffffff08;border:1px solid #ffffff12;padding:14px;border-radius:15px}.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px}.sectionHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.sectionHead h3{margin:0;font-size:16px}.muted{color:var(--muted)}.small{font-size:12px}.controls{display:flex;gap:9px;flex-wrap:wrap}.field{background:#0b1424;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:11px 12px;min-width:130px;outline:none}.field:focus{border-color:var(--cyan)}.search{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}.card{border:1px solid var(--line);background:linear-gradient(160deg,#17243a,#10192a);border-radius:15px;padding:12px;text-align:left;color:var(--text);min-width:0;transition:.15s}.card:hover{border-color:#4b91a5;transform:translateY(-2px)}.card.selected{border-color:var(--cyan);box-shadow:inset 0 0 0 1px #58d5e855;background:#183146}.portrait{width:48px;height:48px;border-radius:13px;object-fit:cover;background:#263b58;display:grid;place-items:center;color:var(--cyan);font-weight:900;margin-bottom:9px}.card .portrait{width:68px;height:68px;border-radius:15px;margin-bottom:10px}.card strong{display:block;font-size:13px}.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#26364e;color:#b9c9df}.pill{font-size:10px;padding:4px 7px;border-radius:20px;background:#153b3e;color:#8ce9e4}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.slot{border:1px dashed #40536e;border-radius:13px;padding:10px;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b1424}.slot.filled{border-style:solid;border-color:#356b79}.slot b{font-size:13px}.slot button{border:0;background:#26364e;color:#d9e6f8;border-radius:8px;padding:6px 9px}.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.action{border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(120deg,#56dce7,#7b9aff);color:#07111f;font-weight:850}.secondary{border:1px solid var(--line);background:#17243a;color:var(--text);border-radius:11px;padding:10px 13px}.result{border:1px solid #31536a;background:#112538;border-radius:14px;padding:14px;margin-top:10px}.result h4{margin:0 0 7px}.bar{height:6px;border-radius:8px;background:#25364d;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#58d5e8,#8de5b1)}.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#2a251a;border-radius:0 10px 10px 0;color:#e6d6ae;font-size:12px;line-height:1.5}.hidden{display:none!important}.loading{color:var(--cyan)}.empty{text-align:center;padding:30px 15px;color:var(--muted)}.footer{padding:24px 5px;color:#8291a8;font-size:11px;line-height:1.7}.footer a{color:#78d8e5}.itemGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}.item{padding:12px;border:1px solid var(--line);border-radius:12px;background:#111c2e}.item b{font-size:13px}.itemIcon{width:42px;height:42px;object-fit:contain;float:right;margin-left:8px}.itemHead{display:flex;align-items:center;gap:9px}.item p{font-size:11px;color:var(--muted);line-height:1.5;margin:6px 0 0}.rate{font-variant-numeric:tabular-nums;color:var(--green);font-weight:800}
+@media(max-width:720px){.shell{padding:calc(15px + env(safe-area-inset-top)) 12px calc(65px + env(safe-area-inset-bottom))}.hero{grid-template-columns:1fr;padding:20px}.heroStats{grid-template-columns:repeat(4,1fr)}.stat{padding:10px}.stat b{font-size:17px}.stat span{font-size:9px}.slots{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start}.status{font-size:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.profileOverlay{position:fixed;inset:0;background:#020713d9;z-index:20;display:none;align-items:flex-end;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.profileOverlay.open{display:flex}.profileModal{width:min(760px,100%);max-height:88vh;overflow:auto;background:#101b2d;border:1px solid #38516e;border-radius:22px;padding:20px;box-shadow:0 25px 90px #000a}
+.profileTop{display:flex;gap:15px;align-items:center}.profilePortrait{width:86px;height:86px;object-fit:cover;border-radius:18px;background:#253954}.profileModal h2{margin:0 0 5px;font-size:22px}.profileClose{margin-left:auto;align-self:flex-start;border:1px solid var(--line);background:#1b2b42;color:white;border-radius:10px;padding:8px 12px}.profileSection{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.profileSection h3{font-size:14px;margin:0 0 9px}.skill{padding:11px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#0d1728}.skill b{font-size:13px}.skill p{font-size:12px;line-height:1.55;color:var(--muted);white-space:pre-line;margin:6px 0 0}.profileStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.profileStats div{background:#1a2940;border-radius:10px;padding:10px}.profileStats b{display:block;font-size:17px}.profileStats span{font-size:10px;color:var(--muted)}
+@media(min-width:700px){.profileOverlay{align-items:center}.profileModal{max-height:85vh}}
+
+.profileNav{display:flex;gap:7px;position:sticky;top:-20px;z-index:2;background:#101b2d;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:4px}
+.profileNavBtn{flex:1;min-width:0;border:1px solid var(--line);background:#17243a;color:var(--muted);border-radius:11px;padding:12px 8px;font-weight:750;font-size:13px}
+.profileNavBtn.active{background:#203d50;border-color:var(--cyan);color:#e8fbff}
+.profilePane{min-height:120px}.profilePane.hidden{display:none!important}
+.profileBuildItems{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+@media(max-width:520px){.profileNavBtn{font-size:12px;padding:12px 5px}.profileModal{padding:15px}.profileTop{gap:10px}.profilePortrait{width:66px;height:66px}}
+
+
+.matchupCard{width:100%;font:inherit;text-align:left;color:var(--text);cursor:pointer;transition:border-color .15s,background .15s}.matchupCard:hover,.matchupCard:focus-visible{border-color:var(--cyan);background:#183146;outline:none}.matchupGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.matchupCard{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;border:1px solid var(--line);background:#111c2e;border-radius:13px}.matchupPortrait{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:12px;background:#263b58}.matchupFallback{display:grid;place-items:center;color:var(--cyan);font-weight:900}.matchupInfo{display:flex;flex-direction:column;gap:3px;min-width:0}.matchupInfo b{font-size:13px}.matchupValue{font-weight:850;font-size:13px}.matchupValue.positive{color:var(--green)}.matchupValue.negative{color:var(--red)}.itemVisualRow{display:flex;align-items:flex-start;gap:12px}.itemVisual{width:58px;height:58px;object-fit:contain;flex:0 0 58px;border-radius:12px;background:#1a2940;padding:5px}.itemVisualContent{min-width:0;flex:1}.buildItemVisual{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);background:#18263b;border-radius:10px;font-size:11px}.buildItemVisual img{width:28px;height:28px;object-fit:contain}
 </style>
 </head>
-<body>
-<header class="topbar">
- <div class="brand"><div class="brand-mark">⚔</div><div><strong>MLBB TACTICS</strong><small>COUNTER LAB · DRAFT INTELLIGENCE</small></div></div>
- <div class="top-actions"><button class="icon-btn" id="favoritesTop" aria-label="Favoriler">☆</button></div>
-</header>
-<main class="wrap">
- <section class="hero-banner">
-  <div class="eyebrow">SEZON REHBERİ · TAKTİK MERKEZİ</div>
-  <h1>Draft'ını kazan.<br><span style="color:var(--gold2)">Doğru counter'ı seç.</span></h1>
-  <p>Kahramanları keşfet, rakip kompozisyonunu analiz et ve maç öncesi eşya kararlarını tek ekrandan hazırla.</p>
-  <div class="banner-actions"><button class="btn btn-primary" data-go="draft">⚔ Draft analizi başlat</button><button class="btn btn-secondary" data-go="heroes">Kahramanları keşfet ↗</button></div>
- </section>
- <section class="stats">
-  <div class="stat"><b id="heroTotal">133</b><span>Kahraman kataloğu</span></div>
-  <div class="stat"><b>5 / 5</b><span>Rakip draft slotu</span></div>
-  <div class="stat"><b>6</b><span>Rol filtresi</span></div>
-  <div class="stat"><b>TR</b><span>Türkçe arayüz</span></div>
- </section>
- <nav class="tabs" aria-label="Ana menü">
-  <button class="tab active" data-tab="home">Genel Bakış</button>
-  <button class="tab" data-tab="heroes">Kahramanlar</button>
-  <button class="tab" data-tab="draft">Draft & Counter</button>
-  <button class="tab" data-tab="items">Eşya Rehberi</button>
-  <button class="tab" data-tab="resources">Kaynaklar</button>
- </nav>
+<body><main class="shell">
+<header class="top"><div class="brand"><div class="mark">DKN</div><div><h1>MLBB COUNTER LAB</h1><p>TÜRKÇE DRAFT & META ASİSTANI</p></div></div><div class="status" role="status" aria-live="polite"><i class="dot" id="statusDot"></i><span id="statusText">Veri kaynağına bağlanıyor…</span></div></header>
+<nav class="tabs" aria-label="Ana menü"><button class="tab active" data-tab="kahramanlar">Kahramanlar</button><button class="tab" data-tab="draft">Draft analizi</button><button class="tab" data-tab="esya">Eşya rehberi</button><button class="tab" data-tab="meta">Meta & yamalar</button><button class="tab" data-tab="hakkinda">Kaynaklar</button></nav>
+<section class="hero"><div><div class="eyebrow">OYUN İÇİ KARARLAR İÇİN VERİ DESTEKLİ ARAÇ</div><h2>Rakibi oku, eşyanı seç,<br>draftını güçlendir.</h2><p>Kahraman havuzunu keşfet, rakip takımını oluştur ve ölçülmüş eşleşme verilerine göre seçimlerini değerlendir. Veri olmayan yerde tahmin üretmeyiz.</p></div><div class="heroStats"><div class="stat"><b id="heroCount">—</b><span>Kahraman</span></div><div class="stat"><b id="itemCount">—</b><span>Eşya</span></div><div class="stat"><b id="patchCount">—</b><span>Yama kaydı</span></div><div class="stat"><b>API</b><span>Topluluk veri kaynağı</span></div></div></section>
+<section id="view-kahramanlar" class="view">
+<div class="panel"><div class="sectionHead"><h3>Kahraman kataloğu</h3><span class="small muted" id="catalogInfo">Yükleniyor…</span></div><div class="controls"><input id="heroSearch" class="field search" placeholder="Kahraman ara…" autocomplete="off"><select id="roleFilter" class="field"><option value="">Tüm roller</option><option>Tank</option><option value="Fighter">Dövüşçü</option><option value="Assassin">Suikastçı</option><option value="Mage">Büyücü</option><option value="Marksman">Nişancı</option><option value="Support">Destek</option></select><select id="laneFilter" class="field"><option value="">Tüm koridorlar</option><option value="Exp">EXP</option><option value="Gold">Altın</option><option value="Mid">Orta</option><option value="Jungle">Orman</option><option value="Roam">Dolaşım</option></select></div><div class="grid" id="heroGrid"><div class="empty">Kahraman verileri yükleniyor…</div></div></div>
+</section>
+<section id="view-draft" class="view hidden">
+<div class="panel"><div class="sectionHead"><h3>Rakip takımını oluştur</h3><span class="small muted">En fazla 5 rakip</span></div><p class="small muted">Aşağıdan rakip kahramanları seç. Aynı kahramanı iki kez ekleyemezsin.</p><div class="slots" id="enemySlots"></div><div class="controls" style="margin-top:14px"><input id="draftSearch" class="field search" placeholder="Rakip kahraman ara…"><button id="clearDraft" class="secondary">Seçimleri temizle</button></div><div class="grid" id="draftGrid" style="margin-top:12px"></div></div>
+<div class="panel"><div class="sectionHead"><h3>Kendi takımını kur</h3><span class="small muted">Editoryal kompozisyon kontrolü · En fazla 5</span></div><p class="small muted">Takım arkadaşlarının seçtiği kahramanları ekle. Bu bölüm galibiyet oranı veya kahraman sinerjisi iddiasında bulunmaz; yalnızca rol ve koridor dağılımını kontrol eder.</p><div class="slots" id="allySlots"></div><div class="controls" style="margin-top:14px"><input id="allySearch" class="field search" placeholder="Takım kahramanı ara…"><button id="clearAllies" class="secondary">Takımı temizle</button></div><div class="grid" id="allyGrid" style="margin-top:12px"></div><div id="compositionResults"><div class="empty">Takımına kahraman ekledikçe kompozisyon değerlendirmesi burada görünür.</div></div></div><div class="panel"><div class="sectionHead"><h3>Karşı seçim önerileri</h3><button id="analyzeBtn" class="action">Analiz et</button></div><div class="controls" style="margin-bottom:12px"><label class="small muted" for="counterRank">İstatistik rütbesi</label><select id="counterRank" class="field"><option value="mythic">Mitik</option><option value="all">Tüm rütbeler</option><option value="epic">Destansı</option><option value="legend">Efsane</option><option value="honor">Efsane Onuru</option><option value="glory">Efsane Görkemi</option></select></div><div class="notice">Öneriler, seçtiğin rakiplere ait ölçülmüş karşılaşma verileri bulunabildiğinde hesaplanır. Eksik eşleşmeler puanlanmaz; öneriler garanti galibiyet anlamına gelmez.</div><div id="analysisResults"><div class="empty">Önce rakip takımını seçip “Analiz et” düğmesine bas.</div></div></div>
+<div class="panel"><div class="sectionHead"><h3>Kahraman eşya dizilimi önerileri</h3><span class="small muted">Gerçek oynanmış dizilimler</span></div><div class="controls"><select id="buildHero" class="field"><option value="">Kahraman seç</option></select><select id="buildLane" class="field"><option value="">Tüm koridorlar</option><option value="Exp">EXP</option><option value="Gold">Altın</option><option value="Mid">Orta</option><option value="Jungle">Orman</option><option value="Roam">Dolaşım</option></select><select id="buildRank" class="field"><option value="mythic">Mitik</option><option value="all">Tüm rütbeler</option><option value="epic">Destansı</option><option value="legend">Efsane</option><option value="honor">Efsane Onuru</option><option value="glory">Efsane Görkemi</option></select><button id="loadBuilds" class="action">Dizilim getir</button></div><div id="buildResults"><div class="empty">Bir kahraman seçerek o koridor ve rütbede oynanmış dizilimleri görüntüle.</div></div><p class="small muted">Kaynak en çok kullanılan çekirdek eşyaları (genellikle 3–4) bildirir; eksik yuvaları varsayımla tamamlamaz.</p></div>
+</section>
+<section id="view-esya" class="view hidden"><div class="panel"><div class="sectionHead"><h3>Rakibe göre eşya karşılıkları</h3><span class="small muted">Editoryal eşya rehberi</span></div><p class="small muted">Draft sekmesinde seçtiğin rakiplere göre eşya önerileri oluşturulur. Öneriler kahraman yetenek metinleri ve eşya açıklamalarındaki anahtar kelimelerden çıkarılır; ölçülmüş maç istatistiği değildir.</p><div id="itemCounterStatus" class="notice">Önce Draft analizi sekmesinde rakiplerini seç.</div><div id="itemCounterResults"><div class="empty">Rakip seçimi bekleniyor.</div></div><button id="refreshItemCounters" class="secondary" style="margin-top:10px">Eşya karşılıklarını hesapla</button></div>
+<div class="panel"><div class="sectionHead"><h3>6 eşyalı kişisel dizilim</h3><span class="small muted">Editoryal / kullanıcı seçimi</span></div><p class="small muted">Altı yuvayı eşya kataloğundan kendin doldur. Bu kişisel dizilim kaynağın ölçülmüş build verisi değildir; tarayıcında saklanır.</p><div id="customBuildSlots" class="grid"></div><div id="customBuildSummary" class="result small muted">Henüz eşya seçilmedi.</div><button id="clearCustomBuild" class="secondary">Dizilimi temizle</button></div>
+<div class="panel"><div class="sectionHead"><h3>Türkçe oyun terimleri sözlüğü</h3><span class="small muted">Editoryal çeviri</span></div><input id="termSearch" class="field search" placeholder="Terim ara…"><div id="termGlossaryList" class="itemGrid" style="margin-top:12px"></div><p class="small muted">Bu sözlükte 60 temel oyun terimi için editoryal Türkçe karşılık ve kısa açıklama bulunur; resmî oyun içi yerelleştirme iddiası taşımaz.</p></div>
+<div class="panel"><div class="sectionHead"><h3>Savaş eşyaları</h3><span class="small muted" id="itemInfo">Yükleniyor…</span></div><div class="controls"><input id="itemSearch" class="field search" placeholder="Eşya veya özellik ara…"><select id="itemCategory" class="field"><option value="">Tüm kategoriler</option><option value="Attack">Saldırı</option><option value="Magic">Büyü</option><option value="Defense">Savunma</option><option value="Movement">Hareket</option><option value="Jungling">Orman</option><option value="Roaming">Dolaşım</option></select></div><div id="itemGrid" class="itemGrid" style="margin-top:14px"><div class="empty">Eşyalar yükleniyor…</div></div><p class="small muted">Not: Bu bölüm eşya kataloğudur. Kahramana özel 6 eşyalı dizilimler, API'nin sağladığı oynanmış build verisi geldikçe gösterilecektir.</p></div></section>
+<section id="view-meta" class="view hidden"><div class="panel"><div class="sectionHead"><h3>Meta ve yama takibi</h3><button class="secondary" id="refreshBtn">Veriyi yenile</button></div><div id="rankingList"><div class="empty">Meta sıralaması yükleniyor…</div></div><h3 style="margin-top:22px">Son yamalar</h3><div id="patchList"><div class="empty">Yama kayıtları yükleniyor…</div></div><div class="notice" style="margin-top:14px">Win/pick/ban oranları ve sıralamalar, veri kaynağının sunduğu kapsam ve tarih ile birlikte gösterilir. Bu sürümde canlı maç veya oyuncu hesabı verisi kullanılmaz.</div></div></section>
+<section id="view-hakkinda" class="view hidden"><div class="panel"><h3>Veri kaynakları ve yöntem</h3><p class="muted small">Bu uygulama bağımsız bir topluluk aracıdır; MOONTON tarafından yayımlanmamış veya onaylanmamıştır.</p><div class="result"><h4>MLBBDex açık veri API'si</h4><p class="small muted">Kahraman kataloğu, ölçülmüş eşleşmeler, eşyalar, sıralamalar ve yama kayıtları için kullanılır. API ücretsiz ve anahtarsızdır; veri haftalık eşitlenir.</p><a href="https://mlbbdex.com/en/api-doc" target="_blank" rel="noopener">API belgelerini aç ↗</a><p class="small muted"><a href="https://mlbbdex.com/en/methodology" target="_blank" rel="noopener">Veri kaynakları ve ölçüm yöntemi ↗</a></p></div><div class="result"><h4>Atıf ve lisans</h4><p class="small muted">Kahraman/eşya metinleri ve wiki kaynaklı veriler CC BY-SA koşullarına tabidir. Ölçüm, analiz ve API katkıları MLBBDex ve kendi kaynaklarında belirtilen lisanslara tabidir. Moonton oyun varlıkları ve markaları ilgili hak sahiplerine aittir.</p><a href="https://mobilelegends.fandom.com" target="_blank" rel="noopener">Mobile Legends Wiki ↗</a></div><div class="result"><h4>Veri dürüstlüğü</h4><p class="small muted">İstatistik bulunamadığında sıfır veya sahte yüzde gösterilmez. Ölçülmüş karşılaşma verisi ile editoryal yorum birbirinden ayrılır. Bu ilk sürümde otomatik yama bildirimi ve kullanıcı hesabı entegrasyonu yoktur.</p></div><p class="small muted">DKN İNOVASYON · DKN MLBB Counter Lab</p></div></section>
 
- <section class="view active" id="view-home">
-  <div class="section-head"><div><h2>Hızlı erişim</h2><p>Maç öncesi ihtiyacın olan araçlara hemen geç.</p></div></div>
-  <div class="quick-links">
-   <a href="#" class="quick-link" data-go="draft"><b>⚔ Rakip takım analizi</b><small>5 rakip seç, karşı seçim önerilerini gör.</small></a>
-   <a href="#" class="quick-link" data-go="heroes"><b>✦ Kahraman kataloğu</b><small>133 kahraman içinde ara ve filtrele.</small></a>
-   <a href="#" class="quick-link" data-go="items"><b>🛡 Karşı eşya rehberi</b><small>Rakibin hasarına ve iyileşmesine göre eşya seç.</small></a>
-   <a href="#" class="quick-link" data-go="resources"><b>📚 Build ve meta kaynakları</b><small>Güncel topluluk rehberlerine ulaş.</small></a>
-  </div>
-  <div class="section-head"><div><h2>Öne çıkan kahramanlar</h2><p>Detaylarını açmak için karta dokun.</p></div><button class="btn btn-secondary" data-go="heroes">Tümünü gör →</button></div>
-  <div class="hero-grid" id="featuredGrid"></div>
-  <p class="note">Bilgi: Kahraman portreleri için bu sürümde kararlı görsel CDN bağlantısı doğrulanmadı; kartlarda rol temalı görsel amblem kullanılır. Böylece kırık veya yanlış kahraman görselleri gösterilmez.</p>
- </section>
-
- <section class="view" id="view-heroes">
-  <div class="section-head"><div><h2>Kahraman kütüphanesi</h2><p>İsme göre ara, role göre filtrele, favorilerine ekle.</p></div></div>
-  <div class="panel">
-   <div class="toolbar">
-    <input class="field" id="search" type="search" placeholder="⌕  Kahraman adı yaz..." autocomplete="off">
-    <select class="field" id="role"><option value="">Tüm roller</option><option>Fighter</option><option>Mage</option><option>Marksman</option><option>Assassin</option><option>Tank</option><option>Support</option></select>
-    <select class="field" id="sort"><option value="az">A–Z sırala</option><option value="za">Z–A sırala</option><option value="fav">Favorilerim</option></select>
-   </div>
-   <div class="section-head" style="margin:8px 0 12px"><div><p id="count">133 kahraman</p></div></div>
-   <div class="hero-grid" id="heroGrid"></div>
-   <div class="empty" id="emptyHeroes" hidden>Bu filtrede kahraman bulunamadı.</div>
-  </div>
- </section>
-
- <section class="view" id="view-draft">
-  <div class="section-head"><div><h2>Akıllı draft analizörü</h2><p>Rakip takımın seçimlerini gir. Kayıtlı matchup verisi olan eşleşmelerden öneri oluştur.</p></div></div>
-  <div class="panel">
-   <div class="eyebrow">ENEMY LINEUP</div>
-   <h3 style="margin:8px 0 5px;font-size:17px">Rakip takım kahramanları</h3>
-   <p class="note" style="margin:0 0 15px">Bildiğin rakipleri seç. Boş slot bırakabilirsin; aynı kahramanı iki kez seçme.</p>
-   <div class="draft-slots" id="enemySlots"></div>
-   <div class="draft-toolbar"><button class="btn btn-primary" id="analyze">✦ Karşı seçimleri bul</button><button class="btn btn-secondary" id="clear">Temizle</button></div>
-   <div class="results" id="draftResults"><div class="empty">Analiz için en az bir rakip kahraman seç.</div></div>
-  </div>
-  <p class="note">Şeffaflık notu: Yerel counter tablosu sınırlı sayıda ölçülmüş eşleşme örneği içerir; tüm 133 kahramanın tüm eşleşmelerini kapsamaz. Veri bulunmayan eşleşmeler için yapay öneri veya kazanma yüzdesi üretilmez. Puanlar yalnızca mevcut kayıtların toplam karşılaştırma puanıdır.</p>
- </section>
-
- <section class="view" id="view-items">
-  <div class="section-head"><div><h2>Karşı eşya rehberi</h2><p>Rakip takımın tehdit türüne göre doğru savunma veya karşılık eşyasını düşün.</p></div></div>
-  <div class="item-grid">
-   <article class="item-card"><div class="item-icon">❄</div><b>Dominance Ice</b><p>Yakın mesafede sürekli savaşan rakiplere karşı iyileşme ve saldırı hızı baskısı için.</p></article>
-   <article class="item-card"><div class="item-icon">⚔</div><b>Sea Halberd</b><p>Fiziksel hasar veren kahramanlarda iyileşme ve kalkan etkilerini azaltmak için.</p></article>
-   <article class="item-card"><div class="item-icon">🔥</div><b>Glowing Wand</b><p>Büyü hasarı odaklı kahramanlarla iyileşme karşıtı etki gerektiğinde.</p></article>
-   <article class="item-card"><div class="item-icon">✨</div><b>Athena's Shield</b><p>Tek seferde yüksek büyü hasarı ve ani patlama tehdidine karşı.</p></article>
-   <article class="item-card"><div class="item-icon">🛡</div><b>Radiant Armor</b><p>Sık aralıklarla gelen çoklu büyü hasarı kaynaklarına karşı.</p></article>
-   <article class="item-card"><div class="item-icon">⛓</div><b>Antique Cuirass</b><p>Fiziksel yetenek hasarıyla baskı kuran rakiplere karşı değerlendirilir.</p></article>
-   <article class="item-card"><div class="item-icon">🏹</div><b>Wind of Nature</b><p>Fiziksel saldırı odaklı nişancı tehdidine karşı doğru zamanlamayla.</p></article>
-   <article class="item-card"><div class="item-icon">🪄</div><b>Winter Crown</b><p>Tehlikeli ani hasar kombolarını savuşturmak için aktif yeteneğiyle.</p></article>
-   <article class="item-card"><div class="item-icon">💚</div><b>Necklace of Durance</b><p>Büyü kullanan kahramanlarda iyileşme azaltma ihtiyacı olduğunda.</p></article>
-  </div>
-  <p class="note">Eşya etkileri ve oyun dengesi yamalarla değişebilir. Maç içindeki rakip kompozisyonuna, rolüne ve takımının ihtiyaçlarına göre seçim yap.</p>
- </section>
-
- <section class="view" id="view-resources">
-  <div class="section-head"><div><h2>Build & meta kaynakları</h2><p>Build, amblem ve yama bilgilerini güncel kaynaklardan kontrol et.</p></div></div>
-  <div class="quick-links">
-   <a class="quick-link" href="https://mlbbhub.com/tr/builds" target="_blank" rel="noopener"><b>🧩 Kahraman build galerisi</b><small>Eşya dizilimi ve popüler build sayfaları ↗</small></a>
-   <a class="quick-link" href="https://mlbbhub.com/tr/emblems" target="_blank" rel="noopener"><b>🏅 Amblem rehberi</b><small>Amblem ve talent seçenekleri ↗</small></a>
-   <a class="quick-link" href="https://mlbbhub.com/tr/battle-spells" target="_blank" rel="noopener"><b>✨ Savaş büyüleri</b><small>Battle spell açıklamaları ↗</small></a>
-   <a class="quick-link" href="https://mlbbhub.com/tr/items" target="_blank" rel="noopener"><b>🛡 Eşya veritabanı</b><small>Eşya özellikleri ve açıklamalar ↗</small></a>
-   <a class="quick-link" href="https://mlbbhub.com/tr/counter" target="_blank" rel="noopener"><b>🎯 Counter veritabanı</b><small>Kahraman karşılaşmalarını incele ↗</small></a>
-   <a class="quick-link" href="https://mlbbhub.com/tr/matchups" target="_blank" rel="noopener"><b>📊 Matchup matrisi</b><small>Eşleşme istatistiklerini incele ↗</small></a>
-   <a class="quick-link" href="https://mlbbhub.com/patch-notes" target="_blank" rel="noopener"><b>📜 Yama notları</b><small>Güncel denge değişikliklerini takip et ↗</small></a>
-   <a class="quick-link" href="https://meta.mlbblab.com/" target="_blank" rel="noopener"><b>📈 Meta istatistikleri</b><small>Topluluk meta verilerini kontrol et ↗</small></a>
-  </div>
-  <p class="note">Bu bağlantılar bağımsız topluluk kaynaklarına gider; MOONTON'un resmî uygulaması değildir. Harici sitelerdeki veriler, yama ve bölgeye göre farklılık gösterebilir.</p>
- </section>
- <footer>MLBB TACTICS · COUNTER LAB<br>Topluluk destekli yardımcı araç · Resmî MOONTON ürünü değildir.<br><span id="footerCount">133</span> kahraman kataloğu · Veriler güncellenebilir.</footer>
-</main>
-
-<nav class="bottom-nav" aria-label="Alt menü">
- <button class="active" data-tab="home"><span>⌂</span>Ana sayfa</button>
- <button data-tab="heroes"><span>♙</span>Kahramanlar</button>
- <button data-tab="draft"><span>⚔</span>Draft</button>
- <button data-tab="items"><span>🛡</span>Eşyalar</button>
- <button data-tab="resources"><span>☷</span>Kaynaklar</button>
-</nav>
-
-<div class="modal-backdrop" id="modalBackdrop">
- <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalName">
-  <div class="modal-top">
-   <div class="modal-hero"><div class="modal-avatar" id="modalSigil">ML</div><div><div class="eyebrow">HERO PROFILE</div><h2 id="modalName">Kahraman</h2><p id="modalRole" style="margin:5px 0 0"></p></div></div>
-   <button class="close" id="closeModal" aria-label="Kapat">×</button>
-  </div>
-  <p id="modalInfo">Kahraman için build ve karşılaşma kaynaklarını aç.</p>
-  <div class="modal-actions" id="modalActions"></div>
- </section>
+<div class="profileOverlay" id="profileOverlay" role="dialog" aria-modal="true" aria-labelledby="profileName">
+ <article class="profileModal">
+  <div class="profileTop"><img id="profilePortrait" class="profilePortrait" alt=""><div><div class="eyebrow">KAHRAMAN PROFİLİ</div><h2 id="profileName">Yükleniyor…</h2><div id="profileTags" class="tags"></div></div><button class="profileClose" id="profileBack" aria-label="Önceki kahramana dön" hidden>← Geri</button><button class="profileClose" id="profileClose" aria-label="Profili kapat">Kapat ✕</button></div>
+  <div id="profileBody"><p class="loading">Kahraman bilgileri getiriliyor…</p></div>
+ </article>
 </div>
-
+<div class="profileOverlay" id="patchDetailOverlay" role="dialog" aria-modal="true" aria-labelledby="patchDetailTitle">
+ <article class="profileModal">
+  <div class="sectionHead"><div><div class="eyebrow">YAMA NOTLARI</div><h2 id="patchDetailTitle">Yama ayrıntısı</h2></div><button class="profileClose" id="patchDetailClose" aria-label="Yama ayrıntısını kapat">Kapat ✕</button></div>
+  <div id="patchDetailBody"><p class="loading">Yama ayrıntıları getiriliyor…</p></div>
+ </article>
+</div>
+<div class="profileOverlay" id="itemDetailOverlay" role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
+ <article class="profileModal">
+  <div class="sectionHead"><div><div class="eyebrow">EŞYA KÜTÜPHANESİ</div><h2 id="itemDetailTitle">Eşya ayrıntısı</h2></div><button class="profileClose" id="itemDetailClose" aria-label="Eşya ayrıntısını kapat">Kapat ✕</button></div>
+  <div id="itemDetailBody"><p class="loading">Eşya bilgileri getiriliyor…</p></div>
+ </article>
+</div>
+<footer class="footer">DKN MLBB Counter Lab · Bağımsız topluluk projesi. MLBB ve ilgili görsel/marka varlıkları hak sahiplerine aittir. API kaynağı: <a href="https://mlbbdex.com/en/api-doc" target="_blank" rel="noopener">MLBBDex Public API</a>. <span id="updatedAt"></span></footer>
+</main>
 <script>
-const heroes = [{"name":"Aamon","role":"Assassin"},{"name":"Akai","role":"Tank"},{"name":"Aldous","role":"Fighter"},{"name":"Alice","role":"Tank / Mage"},{"name":"Alpha","role":"Fighter"},{"name":"Alucard","role":"Fighter / Assassin"},{"name":"Angela","role":"Support"},{"name":"Argus","role":"Fighter"},{"name":"Arlott","role":"Fighter / Assassin"},{"name":"Atlas","role":"Tank"},{"name":"Aulus","role":"Fighter"},{"name":"Aurora","role":"Mage"},{"name":"Badang","role":"Fighter"},{"name":"Balmond","role":"Fighter"},{"name":"Bane","role":"Fighter / Mage"},{"name":"Barats","role":"Tank / Fighter"},{"name":"Baxia","role":"Tank"},{"name":"Beatrix","role":"Marksman"},{"name":"Belerick","role":"Tank"},{"name":"Benedetta","role":"Assassin / Fighter"},{"name":"Brody","role":"Marksman"},{"name":"Bruno","role":"Marksman"},{"name":"Carmilla","role":"Support / Tank"},{"name":"Cecilion","role":"Mage"},{"name":"Chang'e","role":"Mage"},{"name":"Chip","role":"Support / Tank"},{"name":"Chou","role":"Fighter"},{"name":"Cici","role":"Fighter"},{"name":"Claude","role":"Marksman"},{"name":"Clint","role":"Marksman"},{"name":"Cyclops","role":"Mage"},{"name":"Diggie","role":"Support"},{"name":"Dyrroth","role":"Fighter"},{"name":"Edith","role":"Tank / Marksman"},{"name":"Esmeralda","role":"Tank / Mage"},{"name":"Estes","role":"Support"},{"name":"Eudora","role":"Mage"},{"name":"Fanny","role":"Assassin"},{"name":"Faramis","role":"Support / Mage"},{"name":"Floryn","role":"Support"},{"name":"Franco","role":"Tank"},{"name":"Fredrinn","role":"Fighter / Tank"},{"name":"Freya","role":"Fighter"},{"name":"Gatotkaca","role":"Tank / Fighter"},{"name":"Gloo","role":"Tank"},{"name":"Gord","role":"Mage"},{"name":"Granger","role":"Marksman"},{"name":"Grock","role":"Tank / Fighter"},{"name":"Guinevere","role":"Fighter"},{"name":"Gusion","role":"Assassin"},{"name":"Hanabi","role":"Marksman"},{"name":"Hanzo","role":"Assassin"},{"name":"Harith","role":"Mage"},{"name":"Harley","role":"Assassin / Mage"},{"name":"Hayabusa","role":"Assassin"},{"name":"Helcurt","role":"Assassin"},{"name":"Hilda","role":"Fighter / Tank"},{"name":"Hirara","role":"Assassin"},{"name":"Hylos","role":"Tank"},{"name":"Irithel","role":"Marksman"},{"name":"Ixia","role":"Marksman"},{"name":"Jawhead","role":"Fighter"},{"name":"Johnson","role":"Tank / Support"},{"name":"Joy","role":"Assassin"},{"name":"Julian","role":"Assassin / Fighter"},{"name":"Kadita","role":"Mage / Assassin"},{"name":"Kagura","role":"Mage"},{"name":"Kaja","role":"Support"},{"name":"Kalea","role":"Support / Fighter"},{"name":"Karina","role":"Assassin"},{"name":"Karrie","role":"Marksman"},{"name":"Khaleed","role":"Fighter"},{"name":"Khufra","role":"Tank"},{"name":"Kimmy","role":"Marksman / Mage"},{"name":"Lancelot","role":"Assassin"},{"name":"Lapu-Lapu","role":"Fighter"},{"name":"Layla","role":"Marksman"},{"name":"Leomord","role":"Fighter"},{"name":"Lesley","role":"Marksman / Assassin"},{"name":"Ling","role":"Assassin"},{"name":"Lolita","role":"Support / Tank"},{"name":"Lukas","role":"Fighter"},{"name":"Lunox","role":"Mage"},{"name":"Luo Yi","role":"Mage"},{"name":"Lylia","role":"Mage"},{"name":"Marcel","role":"Support"},{"name":"Martis","role":"Fighter"},{"name":"Masha","role":"Fighter / Tank"},{"name":"Mathilda","role":"Support / Assassin"},{"name":"Melissa","role":"Marksman"},{"name":"Minotaur","role":"Tank / Support"},{"name":"Minsitthar","role":"Fighter"},{"name":"Miya","role":"Marksman"},{"name":"Moskov","role":"Marksman"},{"name":"Nana","role":"Mage"},{"name":"Natalia","role":"Assassin"},{"name":"Natan","role":"Marksman"},{"name":"Nolan","role":"Assassin"},{"name":"Novaria","role":"Mage"},{"name":"Obsidia","role":"Marksman"},{"name":"Odette","role":"Mage"},{"name":"Paquito","role":"Fighter / Assassin"},{"name":"Pharsa","role":"Mage"},{"name":"Phoveus","role":"Fighter"},{"name":"Popol and Kupa","role":"Marksman"},{"name":"Rafaela","role":"Support"},{"name":"Roger","role":"Fighter / Marksman"},{"name":"Ruby","role":"Fighter"},{"name":"Saber","role":"Assassin"},{"name":"Selena","role":"Assassin / Mage"},{"name":"Silvanna","role":"Fighter"},{"name":"Sora","role":"Fighter / Assassin"},{"name":"Sun","role":"Fighter"},{"name":"Suyou","role":"Assassin / Fighter"},{"name":"Terizla","role":"Fighter / Tank"},{"name":"Thamuz","role":"Fighter"},{"name":"Tigreal","role":"Tank"},{"name":"Uranus","role":"Tank"},{"name":"Vale","role":"Mage"},{"name":"Valentina","role":"Mage"},{"name":"Valir","role":"Mage"},{"name":"Vexana","role":"Mage"},{"name":"Wanwan","role":"Marksman"},{"name":"X.Borg","role":"Fighter"},{"name":"Xavier","role":"Mage"},{"name":"Yi Sun-shin","role":"Assassin / Marksman"},{"name":"Yin","role":"Fighter / Assassin"},{"name":"Yu Zhong","role":"Fighter"},{"name":"Yve","role":"Mage"},{"name":"Zetian","role":"Mage"},{"name":"Zhask","role":"Mage"},{"name":"Zhuxin","role":"Mage"},{"name":"Zilong","role":"Fighter / Assassin"}];
-const measuredCounters = {"Miya":[["Gatotkaca",2.1],["Belerick",2.0],["Beatrix",1.8]],"Hanabi":[["Lolita",4.0],["Beatrix",3.3],["Joy",3.0]],"Dyrroth":[["Thamuz",2.0],["Argus",2.0],["Layla",2.0]],"Yi Sun-shin":[["Uranus",2.0],["Karina",2.0],["Aamon",1.8]],"Tigreal":[["Alice",3.7],["Diggie",3.2],["X.Borg",2.9]],"Eudora":[["Masha",3.0],["Atlas",2.6],["Aulus",1.9]],"Paquito":[["Chip",3.1],["Esmeralda",3.1],["Melissa",2.2]],"Novaria":[["Natalia",3.0],["Ling",2.2],["Estes",1.9]],"Vexana":[["Alice",2.2],["Benedetta",2.0],["Natalia",1.9]],"Lesley":[["Sun",3.5],["Gloo",2.9],["Estes",2.8]],"Nana":[["Gloo",2.6],["Atlas",2.1],["Hylos",1.9]],"Melissa":[["Layla",3.5],["Ixia",2.6],["Vale",2.5]],"Angela":[["Lolita",3.4],["Franco",2.2],["Silvanna",2.2]],"Belerick":[["Lesley",3.4],["Beatrix",3.2],["Brody",2.9]],"Zetian":[["Valentina",2.5],["Gloo",1.8],["Mathilda",1.7]],"Sun":[["Natan",4.7],["Aldous",4.5],["Joy",4.4]],"Selena":[["Chip",2.9],["Gloo",2.1],["Lukas",1.9]],"Gusion":[["Lolita",2.8],["Roger",1.8],["Alucard",1.7]],"Rafaela":[["Odette",3.4],["Ixia",2.8],["Estes",2.4]],"Floryn":[["Lolita",3.8],["Ixia",2.9],["Yin",2.5]],"Aamon":[["Gloo",4.6],["Lolita",3.7],["Hayabusa",2.9]]};
-const $ = id => document.getElementById(id);
-const favoriteKey = "mlbb-tactics-favorites-v1";
-let favorites = new Set();
-try { favorites = new Set(JSON.parse(localStorage.getItem(favoriteKey) || "[]")); } catch(e) {}
-const roleIcons = {Assassin:"✦",Fighter:"⚔",Mage:"✧",Marksman:"➶",Tank:"⬟",Support:"✚"};
-function slug(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
-function initials(s){return s.split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase()}
-function primaryRole(role){return role.split(" / ")[0]}
-function saveFavorites(){localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));}
-function heroCard(h){
- const fav=favorites.has(h.name);
- return `<button class="hero-card" type="button" data-hero="${h.name.replace(/"/g,"&quot;")}">
-  <span class="fav ${fav?"on":""}" data-fav="${h.name.replace(/"/g,"&quot;")}" aria-label="Favoriye ekle">${fav?"★":"☆"}</span>
-  <span class="portrait"><span class="role-mark">${roleIcons[primaryRole(h.role)]||"✦"}</span><span class="sigil">${initials(h.name)}</span></span>
-  <span class="hero-meta"><b>${h.name}</b><small>${h.role}</small></span>
- </button>`;
+const API='https://mlbbdex.com/api/v1';
+const state={heroes:[],items:[],patches:[],rankings:[],enemies:[],allies:[],counterCache:new Map(),buildCache:new Map(),profileCache:new Map(),heroPortraitsLoading:false,profileStack:[],currentProfileId:null,lastFetch:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=h=>h?.slug||h?.id||'';
+const name=h=>h?.name||h?.localized_name||h?.slug||'Bilinmeyen';
+function normalizeSearch(value){return String(value??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim()}
+const arr=d=>Array.isArray(d)?d:(Array.isArray(d?.data)?d.data:[]);
+async function api(path){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch(API+path,{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){if(e.name==='AbortError')throw new Error('İstek 15 saniyede yanıt vermedi');throw e}finally{clearTimeout(timer)}}
+function setStatus(ok,msg){$('statusDot').className='dot'+(ok?' ok':'');$('statusText').textContent=msg}
+function formatSourceDate(value){if(!value)return 'kaynakta belirtilmemiş';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Istanbul'})}
+function roleText(h){return Array.isArray(h.roles)?h.roles.join(' / '):(h.role||h.primary_role||'Rol belirtilmemiş')}function roleLabel(h){return roleText(h).split(' / ').map(x=>({Fighter:'Dövüşçü',Assassin:'Suikastçı',Mage:'Büyücü',Marksman:'Nişancı',Support:'Destek'}[x]||x)).join(' / ')}
+function laneText(h){return Array.isArray(h.lanes)?h.lanes.join(' / '):(h.lane||h.primary_lane||'Koridor belirtilmemiş')}function laneLabel(h){return laneText(h).split(' / ').map(x=>({'Gold':'Altın','Exp':'EXP','Mid':'Orta','Jungle':'Orman','Roam':'Dolaşım'}[x]||x)).join(' / ')}
+function portrait(h){return assetUrl(h.image||h.portrait||h.avatar||h.square_image||h.images?.portrait||h.images?.icon||'')}
+async function loadHeroPortraits(){
+ if(state.heroPortraitsLoading)return;
+ state.heroPortraitsLoading=true;
+ const missing=state.heroes.filter(h=>!portrait(h)&&slug(h));
+ let cursor=0,loaded=0;
+ const worker=async()=>{while(cursor<missing.length){const h=missing[cursor++];try{const payload=await api('/heroes/'+encodeURIComponent(slug(h)));const detail=payload?.data??payload;if(detail?.images?.portrait||detail?.images?.icon){h.images=detail.images;h.image=detail.images.portrait||detail.images.icon;loaded++;}}catch(error){console.warn('Kahraman görseli alınamadı:',slug(h),error)} }};
+ await Promise.all(Array.from({length:Math.min(6,missing.length)},worker));
+ state.heroPortraitsLoading=false;
+ renderHeroes();renderDraftGrid();renderAllyGrid();
+ $('catalogInfo').textContent=$('catalogInfo').textContent+' · '+loaded+' görsel yüklendi';
 }
-function renderHeroes(){
- let list=heroes.filter(h=>h.name.toLowerCase().includes($("search").value.trim().toLowerCase())&&(!$("role").value||h.role.split(" / ").includes($("role").value)));
- if($("sort").value==="za")list.sort((a,b)=>b.name.localeCompare(a.name));
- else if($("sort").value==="fav")list=list.filter(h=>favorites.has(h.name)).sort((a,b)=>a.name.localeCompare(b.name));
- else list.sort((a,b)=>a.name.localeCompare(b.name));
- $("count").textContent=`${list.length} / ${heroes.length} kahraman`;
- $("heroGrid").innerHTML=list.map(heroCard).join("");
- $("emptyHeroes").hidden=list.length>0;
-}
-function showHero(name){
- const h=heroes.find(x=>x.name===name);if(!h)return;
- $("modalName").textContent=h.name;$("modalRole").textContent=h.role;$("modalSigil").textContent=initials(h.name);
- $("modalInfo").textContent=`${h.name} için güncel eşleşme, build, amblem ve savaş büyüsü sayfalarını aç. Harici kaynakların verileri yama ve bölgeye göre değişebilir.`;
- const s=slug(h.name);
- $("modalActions").innerHTML=`<a class="btn btn-primary" target="_blank" rel="noopener" href="https://mlbbhub.com/counter/${s}">⚔ Counter analizi ↗</a><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://mlbbhub.com/builds/${s}">🧩 Build rehberi ↗</a><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://mlbbhub.com/tr/matchups">📊 Matchup matrisi ↗</a>`;
- $("modalBackdrop").classList.add("show");
-}
-function go(tab){
- document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+tab));
- document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
- window.scrollTo({top:0,behavior:"smooth"});
-}
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();go(b.dataset.go)}));
-$("search").addEventListener("input",renderHeroes);$("role").addEventListener("change",renderHeroes);$("sort").addEventListener("change",renderHeroes);
-function onHeroGrid(e){
- const fav=e.target.closest("[data-fav]");
- if(fav){e.stopPropagation();const n=fav.dataset.fav;favorites.has(n)?favorites.delete(n):favorites.add(n);saveFavorites();renderHeroes();renderFeatured();return;}
- const card=e.target.closest("[data-hero]");if(card)showHero(card.dataset.hero);
-}
-$("heroGrid").addEventListener("click",onHeroGrid);
-$("featuredGrid").addEventListener("click",onHeroGrid);
-function renderFeatured(){const featured=["Miya","Aamon","Tigreal","Angela","Nana","Gusion"].map(n=>heroes.find(h=>h.name===n)).filter(Boolean);$("featuredGrid").innerHTML=featured.map(heroCard).join("");}
-$("favoritesTop").addEventListener("click",()=>{go("heroes");$("sort").value="fav";renderHeroes();});
-$("closeModal").addEventListener("click",()=>$("modalBackdrop").classList.remove("show"));
-$("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))$("modalBackdrop").classList.remove("show")});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modalBackdrop").classList.remove("show")});
+function card(h,selected=false){const img=portrait(h);return '<button class="card '+(selected?'selected':'')+'" data-hero="'+esc(slug(h))+'">'+(img?'<img class="portrait" src="'+esc(img)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="portrait">'+esc(name(h).slice(0,2).toUpperCase())+'</div>')+'<strong>'+esc(name(h))+'</strong><div class="tags"><span class="tag">'+esc(roleLabel(h))+'</span><span class="tag">'+esc(laneLabel(h))+'</span></div></button>'}
+function filteredHeroes(query,role,lane){const q=normalizeSearch(query);return state.heroes.filter(h=>normalizeSearch([name(h),roleLabel(h),laneLabel(h)].join(' ')).includes(q)&&(!role||roleText(h).includes(role))&&(!lane||laneText(h).toLowerCase().includes(lane.toLowerCase())))}
+function renderHeroes(){const list=filteredHeroes($('heroSearch').value,$('roleFilter').value,$('laneFilter').value);$('heroGrid').innerHTML=list.map(h=>card(h)).join('')||'<div class="empty">Aramana uygun kahraman bulunamadı.</div>';$('catalogInfo').textContent=list.length+' / '+state.heroes.length+' kahraman'}
+function renderDraftGrid(){const q=normalizeSearch($('draftSearch').value);const list=state.heroes.filter(h=>normalizeSearch([name(h),roleLabel(h),laneLabel(h)].join(' ')).includes(q)&&!state.enemies.includes(slug(h)));$('draftGrid').innerHTML=list.map(h=>card(h)).join('')||'<div class="empty">Uygun kahraman kalmadı.</div>'}
+function renderSlots(){$('enemySlots').innerHTML=Array.from({length:5},(_,i)=>{const h=state.heroes.find(x=>slug(x)===state.enemies[i]);return '<div class="slot '+(h?'filled':'')+'"><div><span class="small muted">Rakip '+(i+1)+'</span><br><b>'+(h?esc(name(h)):'Boş slot')+'</b></div>'+(h?'<button data-remove="'+esc(slug(h))+'">Kaldır</button>':'<span class="muted">＋</span>')+'</div>'}).join('');if($('itemCounterResults'))loadItemCounters()}
+function renderAllySlots(){$('allySlots').innerHTML=Array.from({length:5},(_,i)=>{const h=state.heroes.find(x=>slug(x)===state.allies[i]);return '<div class="slot '+(h?'filled':'')+'"><div><span class="small muted">Takım '+(i+1)+'</span><br><b>'+(h?esc(name(h)):'Boş slot')+'</b></div>'+(h?'<button data-ally-remove="'+esc(slug(h))+'">Kaldır</button>':'<span class="muted">＋</span>')+'</div>'}).join('');renderComposition()}
+function renderAllyGrid(){const q=normalizeSearch($('allySearch').value);const list=state.heroes.filter(h=>normalizeSearch([name(h),roleLabel(h),laneLabel(h)].join(' ')).includes(q)&&!state.allies.includes(slug(h)));$('allyGrid').innerHTML=list.map(h=>card(h)).join('')||'<div class="empty">Uygun kahraman kalmadı.</div>'}
+function renderComposition(){const picked=state.allies.map(id=>state.heroes.find(h=>slug(h)===id)).filter(Boolean);if(!picked.length){$('compositionResults').innerHTML='<div class="empty">Takımına kahraman ekledikçe kompozisyon değerlendirmesi burada görünür.</div>';return}const roles=['Tank','Fighter','Assassin','Mage','Marksman','Support'];const counts=Object.fromEntries(roles.map(r=>[r,0]));const lanes=new Set();for(const h of picked){const rs=Array.isArray(h.roles)?h.roles:[h.role||h.primary_role||''];for(const r of rs){const match=roles.find(x=>String(r).toLowerCase().includes(x.toLowerCase()));if(match)counts[match]++}const ls=Array.isArray(h.lanes)?h.lanes:[h.lane||h.primary_lane||''];ls.forEach(l=>{if(l)lanes.add(String(l))})}const notes=[];if(counts.Tank+counts.Fighter===0)notes.push('Ön safta dayanıklılık sağlayacak Tank veya Dövüşçü rolü görünmüyor.');if(counts.Mage===0)notes.push('Büyü hasarı kaynağı olabilecek Büyücü görünmüyor; hasar çeşitliliği sınırlı kalabilir.');if(counts.Marksman+counts.Assassin+counts.Fighter===0)notes.push('Fiziksel hasar sağlayabilecek Nişancı, Suikastçı veya Dövüşçü rolü belirgin değil.');if(picked.length<5)notes.push('Takım henüz '+(5-picked.length)+' seçim eksik; kalan seçimler değerlendirmeyi değiştirebilir.');if(lanes.size<Math.min(picked.length,3))notes.push('Koridor dağılımını kontrol et; tercihler çakışabilir.');if(!notes.length)notes.push('Seçilen roller temel çeşitlilik açısından dengeli görünüyor. Rakip draftı ve oyuncu becerisi ayrıca önemlidir.');$('compositionResults').innerHTML='<div class="result"><div class="row" style="justify-content:space-between"><h4>Takım rol dağılımı</h4><span class="tag">'+picked.length+'/5 seçim</span></div><div class="tags">'+roles.filter(r=>counts[r]).map(r=>'<span class="tag">'+({Fighter:'Dövüşçü',Assassin:'Suikastçı',Mage:'Büyücü',Marksman:'Nişancı',Support:'Destek'}[r]||r)+': '+counts[r]+'</span>').join('')+'</div><p class="small muted">Temsil edilen koridor etiketleri: '+(lanes.size?[...lanes].map(l=>esc({'Gold':'Altın','Exp':'EXP','Mid':'Orta','Jungle':'Orman','Roam':'Dolaşım'}[l]||l)).join(', '):'Belirtilmemiş')+'</p><h4 style="margin-top:14px">Kontrol notları</h4><ul class="small">'+notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul><p class="small muted">Bu, rol/koridor etiketlerinden üretilen editoryal kontroldür; ölçülmüş takım sinerjisi, galibiyet olasılığı veya otomatik draft puanı değildir.</p></div>'}
 
-const slotRoot=$("enemySlots");
-for(let i=0;i<5;i++){
- const box=document.createElement("div");box.className="slot";
- const label=document.createElement("label");label.textContent=`RAKİP ${i+1}`;
- const select=document.createElement("select");select.className="enemy-select";select.innerHTML='<option value="">Seçilmedi</option>'+heroes.map(h=>`<option value="${h.name}">${h.name}</option>`).join("");
- box.append(label,select);slotRoot.append(box);
+
+function assetUrl(path){return path?(String(path).startsWith('http')?path:'https://mlbbdex.com'+(String(path).startsWith('/')?path:'/'+path)):''}
+async function openHeroProfile(id, navigation='root'){
+ const h=state.heroes.find(x=>slug(x)===id);if(!h)return;
+ if(navigation==='matchup'&&state.currentProfileId&&state.currentProfileId!==id)state.profileStack.push(state.currentProfileId);
+ else if(navigation==='root')state.profileStack=[];
+ state.currentProfileId=id;$('profileBack').hidden=!state.profileStack.length;
+ $('profileOverlay').classList.add('open');$('profileName').textContent=name(h);$('profileTags').innerHTML='<span class="tag">'+esc(roleLabel(h))+'</span><span class="tag">'+esc(laneLabel(h))+'</span>';$('profileBody').innerHTML='<p class="loading">Kahraman bilgileri getiriliyor…</p>';
+ try{
+  const response=await api('/heroes/'+encodeURIComponent(id));const d=response?.data??response;
+  const img=assetUrl(d.images?.portrait||d.images?.icon||portrait(h));$('profilePortrait').src=img;$('profilePortrait').style.visibility=img?'visible':'hidden';
+  const stats=d.stats||{},ratings=d.ratings||{};
+  const statCells=[['Can',stats.hp1],['Fiziksel saldırı',stats.physical_atk1],['Fiziksel savunma',stats.physical_def1],['Büyü savunması',stats.magic_def1],['Hareket hızı',stats.movement_spd],['Zorluk',ratings.difficulty]];
+  const statHtml=statCells.filter(x=>x[1]!==undefined).map(x=>'<div><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
+  const skillTerms=[
+   ['Physical Damage','Fiziksel hasar'],['Magic Damage','Büyü hasarı'],['True Damage','Gerçek hasar'],['Basic Attack','Temel saldırı'],['Skill Damage','Yetenek hasarı'],['Attack Speed','Saldırı hızı'],['Movement Speed','Hareket hızı'],['Damage Reduction','Hasar azaltma'],['Physical Defense','Fiziksel savunma'],['Magic Defense','Büyü savunması'],['Physical Penetration','Fiziksel delme'],['Magic Penetration','Büyü delmesi'],['Crowd Control','Kitle kontrolü'],['Spell Vamp','Yetenek can çalması'],['Lifesteal','Can çalma'],['Cooldown','Bekleme süresi'],['Knockback','Geri savurma'],['Airborne','Havaya savurma'],['Immobilize','Hareketsiz bırakma'],['Invisibility','Görünmezlik'],['Shield','Kalkan'],['Heal','İyileştirme'],['Healing','İyileştirme'],['Stun','Sersemletme'],['Silence','Susturma'],['Taunt','Kışkırtma'],['Slow','Yavaşlatma'],['Dash','Atılma'],['Blink','Işınlanma'],['Mark','İşaret'],['Stack','Birikim'],['Critical','Kritik'],['Enemy','Düşman'],['Allied','Müttefik'],['Target','Hedef'],['Regeneration','Yenilenme'],['Energy','Enerji'],['Mana','Mana'],['Ultimate','Nihai yetenek'],['Passive','Pasif'],['Area of Effect','Etki alanı'],['Projectile','Mermi / atış'],['Summon','Çağrılan birim'],['Clone','Kopya'],['Transform','Dönüşüm'],['Displacement','Konum değiştirme'],['Knock Up','Havaya savurma'],['Knock Down','Yere düşürme'],['Pull','Çekme'],['Charge','Hücum'],['Execute','İnfaz'],['Suppress','Bastırma'],['Purify','Arındırma'],['Immunity','Bağışıklık'],['Invincible','Yenilmezlik'],['Untargetable','Hedef alınamazlık'],['Cast Time','Kullanım süresi'],['Projectile Speed','Mermi hızı'],['Mana Regen','Mana yenilenmesi'],['HP Cost','Can bedeli']];
+  const skills=(d.skills||[]).map((s,i)=>{const description=String(s.description||'');const lower=description.toLocaleLowerCase('en');const found=skillTerms.filter(([term])=>lower.includes(term.toLocaleLowerCase('en'))).sort((a,b)=>b[0].length-a[0].length);const unique=found.filter((x,j)=>found.findIndex(y=>y[1]===x[1])===j);return '<div class="skill"><b>'+esc(s.name||('Yetenek '+(i+1)))+'</b><p><b>Kaynak açıklama:</b> '+esc(description||'Açıklama yok.')+'</p>'+(unique.length?'<div class="tags" style="margin-top:9px"><span class="tag">Metindeki terimler</span>'+unique.map(x=>'<span class="tag">'+esc(x[0])+' → '+esc(x[1])+'</span>').join('')+'</div>':'')+'</div>'}).join('');
+  const analysis=d.analysis||{};const strengths=(analysis.strengths||[]).map(x=>'<li>'+esc(x)+'</li>').join('');const weaknesses=(analysis.weaknesses||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+  const skins=(d.skins||[]).slice(0,12).map(s=>'<span class="tag">'+esc(s.name)+'</span>').join('');
+  $('profileBody').innerHTML=(statHtml?'<section class="profileSection"><h3>Temel özellikler</h3><div class="profileStats">'+statHtml+'</div></section>':'')+(analysis.summary||analysis.analysis?'<section class="profileSection"><h3>Oynanış notu</h3><p class="small muted">'+esc(analysis.summary||analysis.analysis)+'</p></section>':'')+(strengths||weaknesses?'<section class="profileSection"><h3>Güçlü ve zayıf yönler</h3><div class="row" style="align-items:flex-start"><div style="flex:1"><b class="small">Güçlü</b><ul class="small">'+strengths+'</ul></div><div style="flex:1"><b class="small">Zayıf</b><ul class="small">'+weaknesses+'</ul></div></div></section>':'')+(skills?'<section class="profileSection"><h3>Yetenekler</h3>'+skills+'</section>':'')+(skins?'<section class="profileSection"><h3>Kostümler</h3><div class="tags">'+skins+'</div></section>':'')+'<p class="small muted">Kaynak: MLBBDex / Mobile Legends Wiki. Yetenek açıklamaları API tarafından sağlanan özgün metindir; API Türkçe dil seçeneği sunmadığından tam cümle çevirisi yapılmaz. “Metindeki terimler” alanı yalnızca eşleşen oyun terimlerinin editoryal Türkçe karşılığını gösterir.</p>';
+  const nav='<nav class="profileNav" aria-label="Kahraman detay bölümleri"><button type="button" class="profileNavBtn active" data-profile-target="profile-builds">Dizilimler</button><button type="button" class="profileNavBtn" data-profile-target="profile-skills">Yetenekler</button><button type="button" class="profileNavBtn" data-profile-target="profile-counters">Karşı eşyalar</button><button type="button" class="profileNavBtn" data-profile-target="profile-matchups">Eşleşmeler</button></nav>';
+  const body=$('profileBody');
+  body.innerHTML=nav+'<div id="profile-builds" class="profilePane"><div class="profileSection"><h3>Önerilen dizilimler</h3><div class="small muted">Gerçek oynanmış maç verileri · Mitik rütbe öncelikli</div><div id="profileBuildResults"><p class="loading">Dizilimler getiriliyor…</p></div></div></div><div id="profile-skills" class="profilePane hidden">'+body.innerHTML+'</div><div id="profile-counters" class="profilePane hidden"><div class="profileSection"><h3>Bu kahramana karşı eşya seçimi</h3><p class="small muted">Yetenek ve hasar açıklamalarındaki açık işaretlerden üretilen editoryal öneriler. Ölçülmüş istatistik değildir.</p><div id="profileCounterResults"><p class="loading">Karşı eşyalar hesaplanıyor…</p></div></div></div><div id="profile-matchups" class="profilePane hidden"><div class="profileSection"><div class="row" style="justify-content:space-between"><h3>Güçlü ve zayıf eşleşmeler</h3><select id="profileMatchupRank" class="field" aria-label="Eşleşme rütbesi"><option value="mythic">Mitik</option><option value="all">Tüm rütbeler</option><option value="epic">Destansı</option><option value="legend">Efsane</option><option value="honor">Efsane Onuru</option><option value="glory">Efsane Görkemi</option></select></div><p class="small muted">Ölçülmüş eşleşme farkları. Pozitif değer bu kahramanın avantajını, negatif değer ise rakip kahramanın avantajını gösterir.</p><div id="profileMatchupResults"><p class="loading">Eşleşmeler getiriliyor…</p></div></div></div>';
+  const navButtons=body.querySelectorAll('[data-profile-target]');
+  navButtons.forEach(btn=>btn.addEventListener('click',()=>{navButtons.forEach(x=>x.classList.toggle('active',x===btn));body.querySelectorAll('.profilePane').forEach(p=>p.classList.toggle('hidden',p.id!==btn.dataset.profileTarget))}));
+  try{
+   let bp=state.buildCache.get(id);if(!bp){bp=api('/heroes/'+encodeURIComponent(id)+'/builds');state.buildCache.set(id,bp)}
+   const payload=await bp;const data=payload?.data??payload;let rows=[];
+   for(const [lane,groups] of Object.entries(data||{})){if(!groups)continue;const builds=Array.isArray(groups)?groups:(groups.mythic||groups.all||[]);for(const build of builds)rows.push({lane,build})}
+   rows=rows.slice(0,8);
+   $('profileBuildResults').innerHTML=rows.map((x,i)=>'<article class="result"><div class="row" style="justify-content:space-between"><b>'+esc(({Exp:'EXP',Gold:'Altın',Mid:'Orta',Jungle:'Orman',Roam:'Dolaşım'}[x.lane]||x.lane))+' · '+(i+1)+'. dizilim</b><span class="rate">'+(Number.isFinite(Number(x.build.winRate))?Number(x.build.winRate).toFixed(2)+'% galibiyet':'')+'</span></div><div class="profileBuildItems">'+(x.build.items||[]).map((it,j)=>buildItemVisual(it,j)).join('')+'</div><p class="small muted">Amblem: '+esc(x.build.emblem?.name||x.build.emblem||'Belirtilmemiş')+' · Savaş büyüsü: '+esc(x.build.spell?.name||x.build.spell||'Belirtilmemiş')+'</p></article>').join('')||'<div class="empty">Bu kahraman için seçili rütbede oynanmış dizilim bulunamadı.</div>';
+  }catch(buildError){$('profileBuildResults').innerHTML='<div class="empty">Dizilim verisi şu anda alınamadı: '+esc(buildError.message)+'</div>'}
+  const hay=(name(h)+' '+roleText(h)+' '+flattenText(d.skills)+' '+flattenText(d.analysis)+' '+flattenText(d.specialties)+' '+flattenText(d.attackType)+' '+flattenText(d.damageType)).toLocaleLowerCase('en');
+  const found=[];for(const rule of counterRules){if(rule.signals.some(signal=>hay.includes(signal))){for(const itemName of rule.items){const key=rule.id+'|'+itemName;if(!found.some(x=>x.key===key))found.push({key,itemName,rule,enemies:[name(h)]})}}}
+  $('profileCounterResults').innerHTML=found.map(x=>itemCounterCard(x.itemName,x.rule,x.enemies)).join('')||'<div class="empty">Kaynak yetenek metninde güvenilir bir eşya kuralıyla eşleşen açık işaret bulunamadı. Rastgele öneri üretilmedi.</div>';
+  await loadHeroMatchups(id);$('profileMatchupRank').addEventListener('change',()=>loadHeroMatchups(id));
+
+ }catch(e){$('profileBody').innerHTML='<div class="empty">Profil alınamadı: '+esc(e.message)+'</div>'}
 }
-$("analyze").addEventListener("click",()=>{
- const picks=[...document.querySelectorAll(".enemy-select")].map(s=>s.value).filter(Boolean);
- const unique=[...new Set(picks)];
- if(!unique.length){$("draftResults").innerHTML='<div class="empty">Önce en az bir rakip kahraman seç.</div>';return;}
- const scores={},covered=[];
- unique.forEach(enemy=>{
-  if(measuredCounters[enemy]){covered.push(enemy);measuredCounters[enemy].forEach(([name,score])=>scores[name]=(scores[name]||0)+score);}
- });
- const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,5);
- let html=`<div class="note">Seçilen rakipler: <b style="color:#f4d48b">${unique.join(", ")}</b></div>`;
- if(ranked.length){
-  html+=`<div class="note">Kayıtlı eşleşmesi bulunan rakipler: ${covered.join(", ")}. Aşağıdaki sıralama yalnızca yerel tabloda bulunan puanların toplamıdır.</div>`;
-  ranked.forEach(([name,score],i)=>{
-   const h=heroes.find(x=>x.name===name);
-   html+=`<div class="result"><span class="result-rank">${i+1}</span><div class="result-main"><b>${name}</b><small>${h?h.role:""} · Counter detayını ve build'i kontrol et</small></div><span class="result-score">+${score.toFixed(1)} yp</span></div>`;
-  });
- }else{
-  html+='<div class="empty">Bu seçimler için uygulama içinde kayıtlı matchup verisi yok. Tahmin üretmedim. Canlı veritabanını açarak güncel eşleşmeleri kontrol edebilirsin.</div>';
+$('profileBack').addEventListener('click',()=>{const previous=state.profileStack.pop();if(previous)openHeroProfile(previous,'restore');$('profileBack').hidden=!state.profileStack.length});
+$('profileBody').addEventListener('click',e=>{const card=e.target.closest('[data-matchup-hero]');if(card)openHeroProfile(card.dataset.matchupHero,'matchup')});
+$('profileClose').addEventListener('click',()=>$('profileOverlay').classList.remove('open'));
+$('profileOverlay').addEventListener('click',e=>{if(e.target===$('profileOverlay'))$('profileOverlay').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){['profileOverlay','patchDetailOverlay','itemDetailOverlay'].forEach(id=>$(id)?.classList.remove('open'))}});
+$('heroGrid').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(b)openHeroProfile(b.dataset.hero)});
+
+function bindHeroClicks(container){container.addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(!b)return;const id=b.dataset.hero;if(state.enemies.includes(id))return;if(state.enemies.length>=5)return;state.enemies.push(id);renderSlots();renderDraftGrid()})}
+async function getCounters(id){if(state.counterCache.has(id))return state.counterCache.get(id);const p=api('/heroes/'+encodeURIComponent(id)+'/counters').catch(()=>null);state.counterCache.set(id,p);return p}
+function counterRows(payload,rank){const root=payload?.data??payload;const group=root?.[rank]||root?.all||root;return Array.isArray(group?.weak)?group.weak:[]}
+function rowHeroId(r){return r.slug||r.hero?.slug||r.id||''}
+function matchupHeroCard(row,kind){const id=rowHeroId(row);const h=state.heroes.find(x=>slug(x)===id);const img=h?portrait(h):'';const value=Number(row.advantage);const label=kind==='strong'?'Bu kahraman avantajlı':'Rakip avantajlı';return '<button type="button" class="matchupCard" data-matchup-hero="'+esc(id)+'" aria-label="'+esc((h?name(h):id)+' kahramanının ayrıntılarını aç')+'">'+(img?'<img class="matchupPortrait" src="'+esc(img)+'" alt="'+esc(h?name(h):rowHeroId(row))+'" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="matchupPortrait matchupFallback">'+esc((h?name(h):rowHeroId(row)).slice(0,2).toUpperCase())+'</div>')+'<div class="matchupInfo"><b>'+esc(h?name(h):rowHeroId(row))+'</b><span class="small muted">'+esc(h?roleLabel(h):'Rol bilgisi yok')+'</span><span class="matchupValue '+(kind==='strong'?'positive':'negative')+'">'+(value>0?'+':'')+value.toFixed(1)+' puan</span><span class="small muted">'+label+'</span></div></button>'}
+async function loadHeroMatchups(id){const root=$('profileMatchupResults');if(!root)return;root.innerHTML='<p class="loading">Ölçülmüş eşleşmeler yükleniyor…</p>';try{const payload=await getCounters(id);const data=payload?.data??payload;const rank=$('profileMatchupRank')?.value||'mythic';const group=data?.[rank]||data?.all||{};const strong=Array.isArray(group.strong)?group.strong:[];const weak=Array.isArray(group.weak)?group.weak:[];const winRate=Number(group.winRate);root.innerHTML='<div class="small muted">'+(Number.isFinite(winRate)?'Bu rütbedeki temel galibiyet oranı: '+winRate.toFixed(1)+'% · ':'')+'Rütbe: '+esc(({mythic:'Mitik',all:'Tüm rütbeler',epic:'Destansı',legend:'Efsane',honor:'Efsane Onuru',glory:'Efsane Görkemi'}[rank]||rank))+'</div><section class="profileSection"><h3>Güçlü olduğu eşleşmeler</h3><p class="small muted">Bu kahramanın karşısında daha düşük performans gösteren rakipler.</p><div class="matchupGrid">'+(strong.map(x=>matchupHeroCard(x,'strong')).join('')||'<div class="empty">Bu rütbede güçlü eşleşme verisi yok.</div>')+'</div></section><section class="profileSection"><h3>Zorlandığı eşleşmeler</h3><p class="small muted">Bu kahramana karşı daha yüksek performans gösteren rakipler.</p><div class="matchupGrid">'+(weak.map(x=>matchupHeroCard(x,'weak')).join('')||'<div class="empty">Bu rütbede zayıf eşleşme verisi yok.</div>')+'</div></section><p class="small muted">Kaynak: MLBBDex / sıralı maç istatistikleri. Avantaj değerleri yüzde puan farkıdır; oyuncu becerisi, takım kompozisyonu ve koridor koşulları sonucu değiştirebilir.</p>'}catch(e){root.innerHTML='<div class="empty">Eşleşme verisi alınamadı: '+esc(e.message)+'</div>'}}
+function rowGap(r){const n=Number(r.advantage);return Number.isFinite(n)&&n<0?-n:null}
+
+async function analyze(){if(!state.enemies.length){$('analysisResults').innerHTML='<div class="empty">Önce en az bir rakip seç.</div>';return}$('analysisResults').innerHTML='<p class="loading">Ölçülmüş karşılaşma verileri taranıyor…</p>';$('analyzeBtn').disabled=true;try{const rank=$('counterRank')?.value||'mythic';const packs=await Promise.all(state.enemies.map(async id=>({id,data:await getCounters(id)})));const totals=new Map();let measured=0;for(const p of packs){const rows=counterRows(p.data,rank);if(rows.length)measured++;for(const r of rows){const id=rowHeroId(r);const gap=rowGap(r);if(!id||gap===null)continue;const t=totals.get(id)||{score:0,count:0,against:[]};t.score+=gap;t.count++;t.against.push(p.id);totals.set(id,t)}}const ranked=[...totals.entries()].map(([id,v])=>({h:state.heroes.find(x=>slug(x)===id),...v,avg:v.score/v.count})).filter(x=>x.h&&!state.enemies.includes(slug(x.h))).sort((a,b)=>b.avg-a.avg).slice(0,10);if(!ranked.length){$('analysisResults').innerHTML='<div class="empty">Seçtiğin eşleşmeler için API yanıtında karşılaştırılabilir ölçüm bulunamadı. Bu nedenle tahmini bir sıralama üretmedik.</div>';return}$('analysisResults').innerHTML='<p class="small muted">'+measured+' / '+packs.length+' rakip için eşleşme kaydı bulundu. Puan, bulunan eşleşmelerin ortalama yüzde puan farkıdır; tüm rakiplere karşı garanti değildir.</p>'+ranked.map((x,i)=>'<div class="result"><div class="row" style="justify-content:space-between"><h4>'+(i+1)+'. '+esc(name(x.h))+'</h4><span class="rate">'+(x.avg>0?'+':'')+x.avg.toFixed(2)+' puan</span></div><div class="small muted">Ölçülen eşleşme: '+x.count+' · Rol: '+esc(roleText(x.h))+'</div><div class="bar"><i style="width:'+Math.max(3,Math.min(100,50+x.avg*5))+'%"></i></div></div>').join('')}catch(e){$('analysisResults').innerHTML='<div class="empty">Analiz sırasında veri kaynağına ulaşılamadı: '+esc(e.message)+'</div>'}finally{$('analyzeBtn').disabled=false}}
+const counterRules=[
+ {id:'antiheal',label:'Can yenilenmesi ve kalkan azaltma',signals:['heal','healing','regen','regeneration','lifesteal','spell vamp','restore hp','recovery'],items:['Dominance Ice','Sea Halberd','Necklace of Durance'],reason:'Rakibin can yenilenmesi ve kalkan etkilerini azaltır.'},
+ {id:'crit',label:'Temel saldırı ve kritik hasara karşı',signals:['critical','crit chance','critical damage','basic attack','basic attacks'],items:['Blade Armor','Wind of Nature','Antique Cuirass'],reason:'Kritik veya temel saldırı odaklı fiziksel hasara karşı savunma sağlar.'},
+ {id:'attackSpeed',label:'Saldırı hızı baskılama',signals:['attack speed','rapid attacks'],items:['Dominance Ice','Chastise Pauldron'],reason:'Saldırı hızı ve sürekli temel saldırı baskısını azaltmaya yardımcı olur.'},
+ {id:'magicBurst',label:'Ani büyü hasarına karşı',signals:['magic damage','burst magic','magic burst','high magic damage'],items:['Valkyrie\'s Shield'],reason:'Büyü hasarı alındığında kısa süreli büyü hasarı azaltımı sağlar.'},
+ {id:'multiMagic',label:'Tekrarlayan büyü hasarına karşı',signals:['continuous magic','multiple magic hits','damage over time','burn','magic damage over time'],items:['Radiant Armor','Valkyrie\'s Shield'],reason:'Arka arkaya gelen büyü hasarı örüntülerine karşı dayanıklılık sağlar.'},
+ {id:'physicalSkill',label:'Fiziksel yetenek hasarına karşı',signals:['physical damage','physical skill','physical burst','skill damage'],items:['Antique Cuirass','Twilight Armor'],reason:'Fiziksel yetenek hasarı ve fiziksel baskıya karşı savunma sağlar.'},
+ {id:'crowdControl',label:'Kitle kontrolü ve yavaşlatmaya karşı',signals:['stun','suppress','immobilize','crowd control','knock up','slow'],items:['Tough Boots'],reason:'Kitle kontrolü ve yavaşlatma etkilerinin süresini azaltır.'},
+ {id:'shield',label:'Kalkan / yüksek dayanıklılığa karşı',signals:['shield','shields','shielding','high durability'],items:['Dominance Ice','Sea Halberd','Necklace of Durance'],reason:'Savunma veya kalkan odaklı rakiplere karşı delme ya da iyileşme azaltma seçenekleri sunar.'}
+];
+function flattenText(v){if(v==null)return'';if(typeof v==='string'||typeof v==='number')return String(v);if(Array.isArray(v))return v.map(flattenText).join(' ');if(typeof v==='object')return Object.entries(v).map(([k,x])=>k+' '+flattenText(x)).join(' ');return''}
+function itemByName(n){const target=n.toLowerCase();return state.items.find(x=>String(x.name||x.title||'').toLowerCase()===target)||state.items.find(x=>String(x.name||x.title||'').toLowerCase().includes(target))}
+function itemImage(item){return item?assetUrl(item.image||item.icon||item.images?.icon||('/visuels/objets/'+encodeURIComponent(item.slug||'')+'.webp')):''}
+function buildItemVisual(it,index){const raw=typeof it==='string'?it:(it?.name||it?.item||it?.title||it?.slug||'Eşya');const item=(it&&typeof it==='object'&&(it.image||it.icon||it.images?.icon)?it:null)||itemByName(raw)|| (it?.slug?state.items.find(x=>x.slug===it.slug):null);const title=(item&&itemTranslations[item.slug]?.nameTr)||item?.name||item?.title||raw;const img=itemImage(item);return '<span class="buildItemVisual">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+'<span>'+(index+1)+'. '+esc(title)+'</span></span>'}
+function itemCounterCard(itemName,rule,enemyNames){const item=itemByName(itemName);const title=(item&&itemTranslations[item.slug]?.nameTr)||item?.name||item?.title||itemName;const icon=itemImage(item);const details=item?[['Özellikler',itemField(item,'bonus')||itemField(item,'stats')],['Pasif',itemField(item,'passive')],['Aktif',itemField(item,'active')],['Tarif',item.recipe]].filter(x=>x[1]).map(x=>'<p class="small muted"><b>'+x[0]+':</b> '+esc(itemText(x[1]))+'</p>').join(''):'';return '<div class="result itemVisualRow">'+(icon?'<img class="itemVisual" src="'+esc(icon)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+'<div class="itemVisualContent"><div class="row" style="justify-content:space-between"><h4>'+esc(title)+'</h4><span class="tag">'+(item?'Katalogda bulundu':'Eşya eşleşmesi doğrulanmalı')+'</span></div><div class="small muted">'+esc(rule.label)+' · Rakip: '+esc(enemyNames.join(', '))+'</div><p class="small muted">'+esc(rule.reason)+'</p>'+details+'</div></div>'}
+async function loadItemCounters(){const root=$('itemCounterResults'),status=$('itemCounterStatus');if(!state.enemies.length){status.textContent='Rakip seçimi bulunamadı. Draft analizi sekmesinde en az bir rakip seç.';root.innerHTML='<div class="empty">Rakip seçimi bekleniyor.</div>';return}status.textContent='Rakip kahramanların yetenek ve analiz metinleri inceleniyor…';root.innerHTML='<p class="loading">Eşya karşılıkları hesaplanıyor…</p>';$('refreshItemCounters').disabled=true;try{const enemies=await Promise.all(state.enemies.map(async id=>{let p=state.profileCache.get(id);if(!p){p=api('/heroes/'+encodeURIComponent(id));state.profileCache.set(id,p)}try{const response=await p;return {id,data:response?.data??response}}catch(e){return {id,data:null}}}));const found=[];for(const enemy of enemies){const h=state.heroes.find(x=>slug(x)===enemy.id);const damage=flattenText(enemy.data?.damageType).toLocaleLowerCase('en');const damageHint=damage.includes('magic')?' magic damage':damage.includes('physical')?' physical damage':'';const hay=(name(h)+' '+roleText(h)+' '+flattenText(enemy.data?.skills)+' '+flattenText(enemy.data?.analysis)+' '+flattenText(enemy.data?.specialties)+' '+flattenText(enemy.data?.attackType)+damageHint).toLocaleLowerCase('en');for(const rule of counterRules){if(rule.signals.some(s=>hay.includes(s))){for(const itemName of rule.items){const key=rule.id+'|'+itemName;let row=found.find(x=>x.key===key);if(!row){row={key,itemName,rule,enemies:[]};found.push(row)}row.enemies.push(name(h)||enemy.id)}}}}if(!found.length){root.innerHTML='<div class="empty">Kaynak kahraman metinlerinde bu kurallarla eşleşen açık bir işaret bulunamadı. Bu nedenle rastgele eşya önermedik.</div>';status.textContent='İncelenen '+enemies.length+' rakip · Açık eşleşme bulunamadı';return}root.innerHTML=found.map(x=>itemCounterCard(x.itemName,x.rule,x.enemies)).join('');status.textContent=enemies.length+' rakip incelendi · '+found.length+' editoryal eşya önerisi. Kahraman metninde bulunmayan özellik varsayılmadı.'}catch(e){root.innerHTML='<div class="empty">Eşya karşılıkları hesaplanamadı: '+esc(e.message)+'</div>';status.textContent='Veri alınamadı'}finally{$('refreshItemCounters').disabled=false}}
+const itemTranslations={
+ 'dominance-ice':{summary:'Can yenilenmesi ve kalkan azaltma',bonus:'+40 Fiziksel Savunma, +40 Büyü Savunması, +%5 Hareket Hızı',passive:'Kale Kalkanı: 5 birim içindeki her düşman kahraman için Hibrit Savunma 8 artar; en fazla 40. Yaşam Kırıcı: Yakındaki düşmanların kalkan ve can yenilenmesi etkileri 1 saniyeliğine normalin %60’ına düşer.'},
+ 'sea-halberd':{summary:'Kalkan ve can yenilenmesini azaltma',bonus:'+80 Fiziksel Saldırı, +%20 Saldırı Hızı',passive:'Yaşam Kırıcı: Hedefe hasar verdiğinde hedefin kalkan ve can yenilenmesi etkileri 3 saniyeliğine normalin %60’ına düşer. Cezalandırma: Ek Canı senden yüksek düşman kahramanlara %8 daha fazla hasar verirsin.'},
+ 'necklace-of-durance':{summary:'Kalkan ve can yenilenmesini azaltma',bonus:'+60 Büyü Gücü, +300 Can, +380 Mana, +%5 Bekleme Süresi Azaltma',passive:'Hediye: Seviye atladığında 2 saniye içinde Can ve Mana değerlerinin %20’sini yeniler. Yaşam Kırıcı: Hasar verdiğin hedefin kalkan ve can yenilenmesi 3 saniyeliğine %50 azalır.'},
+ 'blade-armor':{summary:'Temel saldırı hasarını yansıtma',bonus:'+80 Fiziksel Savunma',passive:'Keskin Zırh: Bir temel saldırı isabet ettiğinde, hasar azaltımı uygulanmadan önce hesaplanan gelen hasarın %30 + Toplam Fiziksel Savunmanın %2’si kadarını fiziksel hasar olarak saldırgana yansıtır ve saldırganı 1 saniyeliğine %15 yavaşlatır.'},
+ 'wind-of-nature':{summary:'Fiziksel hasara karşı kısa süreli bağışıklık',bonus:'+30 Fiziksel Saldırı, +%20 Saldırı Hızı, +%10 Can Çalma',active:'Rüzgâr Ezgisi: 2 saniye boyunca tüm fiziksel hasara bağışıklık kazandırır. Ana rol Nişancı değilse süre yarıya iner. Bekleme süresi 90 saniyedir.'},
+ 'antique-cuirass':{summary:'Fiziksel yetenek hasarını azaltma',bonus:'+920 Can, +40 Fiziksel Savunma, +4 Can Yenilenmesi',passive:'Caydırma: Bir yetenekle vurulduğunda saldırganın verdiği fiziksel hasarı 2 saniyeliğine %6 azaltır. Etki en fazla 3 kez birikir.'},
+ 'radiant-armor':{summary:'Tekrarlayan büyü hasarına karşı savunma',bonus:'+950 Can, +40 Büyü Savunması, +12 Can Yenilenmesi',passive:'Kutsal Koruma: Büyü hasarı aldığında 5 saniyeliğine 5 + kahraman seviyen başına 1 Büyü Savunması kazanırsın. Etki en fazla 6 kez birikir; her 0,4 saniyede en fazla 1 kez tetiklenebilir.'},
+ 'tough-boots':{summary:'Kitle kontrolü ve yavaşlatma süresini azaltma',bonus:'+40 Hareket Hızı, +18 Büyü Savunması',passive:'Metanet: Kitle kontrolü ve yavaşlatma etkilerinin süresini %25 azaltır.'},
+ 'rose-gold-meteor':{summary:'Can kritik seviyeye düştüğünde kalkan',bonus:'+30 Fiziksel Saldırı, +%20 Saldırı Hızı, +%10 Can Çalma',passive:'Ejderha Pulu: Her 4 ek Fiziksel Saldırı için 1 Hibrit Savunma kazanırsın; en fazla 50. Ana rolün Dövüşçü değilse bu etki yarıya iner. Canını %30’un altına düşüren hasar aldığında kahraman seviyen × 120 değerinde kalkan ve 3 saniye içinde hızla azalan %50 Hareket Hızı kazanırsın. Bekleme süresi 60 saniyedir.'},
+ 'valkyrie-s-shield':{summary:'Ani büyü hasarına karşı savunma',bonus:'+900 Can, +48 Büyü Savunması, +2 Can Yenilenmesi',passive:'Kalkan: Düşman kahramanların yeteneklerinden veya temel saldırılarından büyü hasarı aldığında, tetikleyen hasar da dâhil olmak üzere 3 saniye boyunca alınan büyü hasarını %25 azaltır. Savaş dışına çıktıktan 5 saniye sonra yeniden etkinleşir.'},
+ 'twilight-armor':{summary:'Tek seferde alınan yüksek hasarı azaltma',bonus:'+1200 Can, +15 Fiziksel Savunma',passive:'Alacakaranlık: Tek seferde 500’den fazla hasar aldığında, 500’ü aşan kısmın hasarını %[20 + Toplam Canının %0,2’si] oranında azaltır. Gelen hasar Canını %30’un altına düşürürse, 4 saniye içinde azami Canının %20’sini yenilersin. Bekleme süresi 60 saniyedir.'},
+ 'chastise-pauldron':{summary:'Saldırganın saldırı hızını azaltma',bonus:'+900 Can, +40 Fiziksel Savunma',passive:'Azarlama: Hasar aldığında saldırganın Saldırı Hızını ve Saldırı Hızı üst sınırını 2 saniyeliğine normal değerinin %75’ine düşürür. Gelen hasar Canını %30’un altına düşürürse 2 saniye içinde azami Canının %20’sini yenilersin. Bekleme süresi 60 saniyedir.'},
+ 'malefic-roar':{summary:'Yüksek fiziksel delme',bonus:'+60 Fiziksel Saldırı',passive:'Zırh Delici: Fiziksel Delmeyi %30 artırır. Kırıcı: Saldırdığın düşmanın her 1 Fiziksel Savunma puanı için %0,1 ek Fiziksel Delme kazanırsın; en fazla %30.'},
+ 'divine-glaive':{summary:'Büyü delmesi',bonus:'+65 Büyü Gücü',passive:'Büyü Kırıcı: Saldırdığın düşmanın her 1 Büyü Savunması puanı için %0,1 ek Büyü Delmesi kazanırsın; en fazla %20.'}
+};
+for(const [slug,fields] of Object.entries({
+ 'antique-cuirass': {
+  'nameTr': "Antik Zırh",
+  'summary': "Fiziksel yetenek hasarını azaltır",
+  'bonus': "+920 Can, +40 Fiziksel Savunma, +4 Can Yenilenmesi"
+ },
+ 'arcane-boots': {
+  'nameTr': "Gizemli Çizmeler",
+  'summary': "Büyü delmesi",
+  'bonus': "+40 Hareket Hızı, +15 Büyü Gücü, +10 Büyü Delmesi"
+ },
+ 'ares-belt': {
+  'nameTr': "Ares Kemeri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+600 Can"
+ },
+ 'azure-blade': {
+  'nameTr': "Mavi Kılıç",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+5 Mana Yenilenmesi, +5% Bekleme Süresi Azaltma"
+ },
+ 'berserker-s-fury': {
+  'nameTr': "Berserkerin Öfkesi",
+  'summary': "Kritik şansı ve hasarı",
+  'bonus': "+60 Fiziksel Saldırı, +25% Kritik Şansı"
+ },
+ 'black-ice-shield': {
+  'nameTr': "Kara Buz Kalkanı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20 Fiziksel Savunma, +20 Büyü Savunması"
+ },
+ 'blade-armor': {
+  'nameTr': "Bıçaklı Zırh",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+80 Fiziksel Savunma"
+ },
+ 'blade-of-despair': {
+  'nameTr': "Umutsuzluk Kılıcı",
+  'summary': "En yüksek fiziksel saldırı",
+  'bonus': "+160 Fiziksel Saldırı, +5% Hareket Hızı"
+ },
+ 'blade-of-the-heptaseas': {
+  'nameTr': "Yedi Deniz Kılıcı",
+  'summary': "Suikastçılar için uygun",
+  'bonus': "+70 Fiziksel Saldırı, +250 Can"
+ },
+ 'blood-wings': {
+  'nameTr': "Kan Kanatları",
+  'summary': "Hız sağlayan kalkan",
+  'bonus': "+90 Büyü Gücü"
+ },
+ 'bloodlust-axe': {
+  'nameTr': "Kana Susamış Balta",
+  'summary': "Beceri can çalması",
+  'bonus': "+70 Fiziksel Saldırı, +10% Bekleme Süresi Azaltma"
+ },
+ 'book-of-sages': {
+  'nameTr': "Bilgeler Kitabı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+8 Büyü Gücü, +5% Bekleme Süresi Azaltma"
+ },
+ 'boots': {
+  'nameTr': "Çizme",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20 Hareket Hızı"
+ },
+ 'brute-force-breastplate': {
+  'nameTr': "Kaba Kuvvet Zırhı",
+  'summary': "Saldırı, hareket hızı ve kontrol direnci",
+  'bonus': "+800 Can, +20 Fiziksel Savunma, +10% Bekleme Süresi Azaltma"
+ },
+ 'bud-of-hope': {
+  'nameTr': "Umut Tomurcuğu",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+250 Can"
+ },
+ 'calamity-reaper': {
+  'nameTr': "Felaket Tırpanı",
+  'summary': "Güçlendirilmiş temel saldırılar",
+  'bonus': "+70 Büyü Gücü, +100 Mana, +6 Mana Yenilenmesi, +10% Bekleme Süresi Azaltma"
+ },
+ 'chastise-pauldron': {
+  'nameTr': "Azap Omuzluğu",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+900 Can, +40 Fiziksel Savunma"
+ },
+ 'clock-of-destiny': {
+  'nameTr': "Kader Saati",
+  'summary': "Büyü tankları için",
+  'bonus': "+45 Büyü Gücü, +400 Can, +400 Mana, +10% Bekleme Süresi Azaltma"
+ },
+ 'concentrated-energy': {
+  'nameTr': "Yoğunlaştırılmış Enerji",
+  'summary': "Sürekli hasar artışı",
+  'bonus': "+75 Büyü Gücü, +400 Can"
+ },
+ 'corrosion-scythe': {
+  'nameTr': "Aşındırıcı Tırpan",
+  'summary': "Temel saldırıyla yavaşlatma",
+  'bonus': "+30 Fiziksel Saldırı, +30% Saldırı Hızı, +5% Hareket Hızı"
+ },
+ 'cursed-helmet': {
+  'nameTr': "Lanetli Miğfer",
+  'summary': "Dayanıklılık ve koridor temizleme",
+  'bonus': "+1200 Can, +20 Büyü Savunması"
+ },
+ 'dagger': {
+  'nameTr': "Hançer",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+15 Fiziksel Saldırı"
+ },
+ 'demon-hunter-sword': {
+  'nameTr': "Şeytan Avcısı Kılıcı",
+  'summary': "Tanklara karşı etkili",
+  'bonus': "+35 Fiziksel Saldırı, +20% Saldırı Hızı"
+ },
+ 'demon-shoes': {
+  'nameTr': "Şeytan Çizmeleri",
+  'summary': "Hızlı mana yenilenmesi",
+  'bonus': "+40 Hareket Hızı, +10 Mana Yenilenmesi"
+ },
+ 'divine-glaive': {
+  'nameTr': "İlahi Mızrak",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+65 Büyü Gücü"
+ },
+ 'dominance-ice': {
+  'nameTr': "Hâkimiyet Buzu",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+40 Fiziksel Savunma, +40 Büyü Savunması, +5% Hareket Hızı"
+ },
+ 'dreadnaught-armor': {
+  'nameTr': "Korkusuz Zırh",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+30 Fiziksel Savunma"
+ },
+ 'elegant-gem': {
+  'nameTr': "Zarif Mücevher",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+300 Can, +380 Mana"
+ },
+ 'enchanted-talisman': {
+  'nameTr': "Büyülü Tılsım",
+  'summary': "Mana yenilenmesi ve bekleme süresi azaltma",
+  'bonus': "+70 Büyü Gücü, +300 Can, +15% Bekleme Süresi Azaltma"
+ },
+ 'endless-battle': {
+  'nameTr': "Sonsuz Savaş",
+  'summary': "Güçlendirilmiş temel saldırılar",
+  'bonus': "+60 Fiziksel Saldırı, +250 Can, +10% Bekleme Süresi Azaltma, +5% Hareket Hızı, +5 Mana Yenilenmesi"
+ },
+ 'exotic-veil': {
+  'nameTr': "Egzotik Peçe",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+30 Büyü Gücü, +5% Hareket Hızı"
+ },
+ 'expert-gloves': {
+  'nameTr': "Usta Eldivenleri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+30 Uyarlanabilir Saldırı,"
+ },
+ 'feather-of-heaven': {
+  'nameTr': "Cennet Tüyü",
+  'summary': "Büyü hasarlı temel saldırılar",
+  'bonus': "+60 Büyü Gücü, +20% Saldırı Hızı, +10% Can Çalma, +5% Bekleme Süresi Azaltma"
+ },
+ 'flask-of-the-oasis': {
+  'nameTr': "Vaha Şişesi",
+  'summary': "Takım arkadaşlarını koruma",
+  'bonus': "+60 Büyü Gücü, +300 Can, +10% Bekleme Süresi Azaltma"
+ },
+ 'fleeting-time': {
+  'nameTr': "Geçici Zaman",
+  'summary': "Ulti bekleme süresini azaltma",
+  'bonus': "+30 Uyarlanabilir Saldırı, +600 Can, +15% Bekleme Süresi Azaltma"
+ },
+ 'flower-of-hope': {
+  'nameTr': "Umut Çiçeği",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+5% Uyarlanabilir Saldırı"
+ },
+ 'fury-hammer': {
+  'nameTr': "Öfke Çekici",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+35 Fiziksel Saldırı"
+ },
+ 'genius-wand': {
+  'nameTr': "Deha Asası",
+  'summary': "Büyü savunmasını düşürme",
+  'bonus': "+75 Büyü Gücü, +5% Hareket Hızı"
+ },
+ 'glowing-wand': {
+  'nameTr': "Parlayan Asa",
+  'summary': "Can ve kalkan yenilenmesini azaltma",
+  'bonus': "+60 Büyü Gücü, +300 Can, +5% Hareket Hızı"
+ },
+ 'golden-staff': {
+  'nameTr': "Altın Asa",
+  'summary': "Saldırı etkilerini güçlendirme",
+  'bonus': "+55 Fiziksel Saldırı, +15% Saldırı Hızı"
+ },
+ 'great-dragon-spear': {
+  'nameTr': "Büyük Ejderha Mızrağı",
+  'summary': "Bekleme süresi azaltma ve kritik",
+  'bonus': "+70 Fiziksel Saldırı, +10% Bekleme Süresi Azaltma, +20% Kritik Şansı"
+ },
+ 'guardian-helmet': {
+  'nameTr': "Muhafız Miğferi",
+  'summary': "Sürekli can yenilenmesi",
+  'bonus': "+1800 Can, +20 Can Yenilenmesi"
+ },
+ 'haas-claws': {
+  'nameTr': "Haas Pençeleri",
+  'summary': "Can çalma",
+  'bonus': "+40 Fiziksel Saldırı, +15% Saldırı Hızı, +20% Kritik Şansı"
+ },
+ 'healing-necklace': {
+  'nameTr': "Şifa Kolyesi",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+4 Can Yenilenmesi"
+ },
+ 'hero-s-ring': {
+  'nameTr': "Kahraman Yüzüğü",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+150 Can, +5% Bekleme Süresi Azaltma"
+ },
+ 'holy-crystal': {
+  'nameTr': "Kutsal Kristal",
+  'summary': "Yüksek büyü gücü",
+  'bonus': "+165 Büyü Gücü"
+ },
+ 'hunter-strike': {
+  'nameTr': "Avcı Darbesi",
+  'summary': "Kısa süreli hız artışı",
+  'bonus': "+80 Fiziksel Saldırı, +10% Bekleme Süresi Azaltma"
+ },
+ 'ice-queen-wand': {
+  'nameTr': "Buz Kraliçesinin Asası",
+  'summary': "Beceri isabetinde yavaşlatma",
+  'bonus': "+60 Büyü Gücü, +10% Beceri Can Çalması, +300 Can, +7% Hareket Hızı"
+ },
+ 'immortality': {
+  'nameTr': "Ölümsüzlük",
+  'summary': "Ölümden sonra dirilme",
+  'bonus': "+850 Can, +15 Fiziksel Savunma"
+ },
+ 'iron-hunting-bow': {
+  'nameTr': "Demir Av Yayı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+10 Fiziksel Saldırı, +5% Bekleme Süresi Azaltma"
+ },
+ 'javelin': {
+  'nameTr': "Cirit",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+8% Kritik Şansı"
+ },
+ 'knife': {
+  'nameTr': "Bıçak",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+10% Saldırı Hızı"
+ },
+ 'lantern-of-hope': {
+  'nameTr': "Umut Feneri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20 Büyü Gücü, +4% Hareket Hızı, +2% Bekleme Süresi Azaltma"
+ },
+ 'leather-jerkin': {
+  'nameTr': "Deri Yelek",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+14 Fiziksel Savunma"
+ },
+ 'legion-sword': {
+  'nameTr': "Lejyon Kılıcı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+60 Fiziksel Saldırı"
+ },
+ 'lightning-truncheon': {
+  'nameTr': "Yıldırım Asası",
+  'summary': "Alan hasarı",
+  'bonus': "+75 Büyü Gücü, +400 Mana, +10% Bekleme Süresi Azaltma"
+ },
+ 'magic-blade': {
+  'nameTr': "Büyü Kılıcı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+35 Fiziksel Saldırı, +10% Can Çalma"
+ },
+ 'magic-necklace': {
+  'nameTr': "Büyü Kolyesi",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+2 Mana Yenilenmesi"
+ },
+ 'magic-potion': {
+  'nameTr': "Büyü İksiri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman."
+ },
+ 'magic-resist-cloak': {
+  'nameTr': "Büyü Direnci Pelerini",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+14 Büyü Savunması"
+ },
+ 'magic-shoes': {
+  'nameTr': "Büyü Çizmeleri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+40 Hareket Hızı, +10% Bekleme Süresi Azaltma, +150 Can"
+ },
+ 'magic-wand': {
+  'nameTr': "Büyü Asası",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+45 Büyü Gücü"
+ },
+ 'malefic-gun': {
+  'nameTr': "Uğursuz Tüfek",
+  'summary': "Temel saldırı menzilini artırma",
+  'bonus': "+40 Fiziksel Saldırı, +20% Saldırı Hızı"
+ },
+ 'malefic-roar': {
+  'nameTr': "Uğursuz Kükreyiş",
+  'summary': "Yüksek fiziksel delme",
+  'bonus': "+60 Fiziksel Saldırı"
+ },
+ 'molten-essence': {
+  'nameTr': "Erimiş Öz",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+540 Can"
+ },
+ 'mystery-codex': {
+  'nameTr': "Gizem Kodeksi",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+15 Büyü Gücü"
+ },
+ 'mystic-container': {
+  'nameTr': "Mistik Kap",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+15 Büyü Gücü, +8% Beceri Can Çalması"
+ },
+ 'necklace-of-durance': {
+  'nameTr': "Dayanıklılık Kolyesi",
+  'summary': "Can ve kalkan yenilenmesini azaltma",
+  'bonus': "+60 Büyü Gücü, +300 Can, +380 Mana, +5% Bekleme Süresi Azaltma"
+ },
+ 'ogre-tomahawk': {
+  'nameTr': "Ogre Savaş Baltası",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+25 Fiziksel Saldırı, +230 Can"
+ },
+ 'oracle': {
+  'nameTr': "Kâhin",
+  'summary': "Kalkan ve yenilenme etkisini artırma",
+  'bonus': "+850 Can, +20 Fiziksel Savunma, +20 Büyü Savunması, +10% Bekleme Süresi Azaltma"
+ },
+ 'power-crystal': {
+  'nameTr': "Güç Kristali",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+280 Mana"
+ },
+ 'power-potion': {
+  'nameTr': "Güç İksiri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman."
+ },
+ 'queen-s-wings': {
+  'nameTr': "Kraliçenin Kanatları",
+  'summary': "Düşük canda savunma ve karşılık",
+  'bonus': "+750 Can, +30 Uyarlanabilir Saldırı, +10% Bekleme Süresi Azaltma, +10% Beceri Can Çalması"
+ },
+ 'radiant-armor': {
+  'nameTr': "Işıltılı Zırh",
+  'summary': "Büyü hasarına karşı savunma",
+  'bonus': "+950 Can, +40 Büyü Savunması, +12 Can Yenilenmesi"
+ },
+ 'rapid-boots': {
+  'nameTr': "Atik Çizmeler",
+  'summary': "Hareket hızı",
+  'bonus': "+55 Hareket Hızı, +35% Yavaşlatma Süresi Azaltma, +12 Can Yenilenmesi"
+ },
+ 'regular-spear': {
+  'nameTr': "Standart Mızrak",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20 Fiziksel Saldırı, +10% Saldırı Hızı"
+ },
+ 'rock-potion': {
+  'nameTr': "Kaya İksiri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman."
+ },
+ 'rogue-meteor': {
+  'nameTr': "Haydut Meteoru",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+15% Saldırı Hızı, +10% Kritik Şansı"
+ },
+ 'rose-gold-meteor': {
+  'nameTr': "Gül Altın Meteoru",
+  'summary': "Düşük canda kalkan",
+  'bonus': "+30 Fiziksel Saldırı, +20% Saldırı Hızı, +10% Can Çalma"
+ },
+ 'scarlet-phantom': {
+  'nameTr': "Kızıl Hayalet",
+  'summary': "Kritik ve saldırı hızı",
+  'bonus': "+30 Fiziksel Saldırı, +20% Saldırı Hızı, +25% Kritik Şansı"
+ },
+ 'sea-halberd': {
+  'nameTr': "Deniz Teberisi",
+  'summary': "Can ve kalkan yenilenmesini azaltma",
+  'bonus': "+80 Fiziksel Saldırı, +20% Saldırı Hızı"
+ },
+ 'shadow-twinblades': {
+  'nameTr': "Gölge İkiz Bıçakları",
+  'summary': "Suikastçılar için uygun",
+  'bonus': "+75 Büyü Gücü, +15% Magic Can Çalma, +5% Hareket Hızı"
+ },
+ 'shimmering-lantern': {
+  'nameTr': "Işıltılı Fener",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20 Büyü Gücü, +5% Hareket Hızı"
+ },
+ 'silence-robe': {
+  'nameTr': "Sessizlik Cübbesi",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+540 Can, +23 Büyü Savunması"
+ },
+ 'sky-piercer': {
+  'nameTr': "Gökyüzü Delici",
+  'summary': "Düşük canlı rakibi infaz etme",
+  'bonus': "+60 Uyarlanabilir Saldırı, +15 Hareket Hızı"
+ },
+ 'starlium-scythe': {
+  'nameTr': "Starlium Tırpanı",
+  'summary': "Güçlendirilmiş temel saldırılar",
+  'bonus': "+75 Büyü Gücü, +10% Bekleme Süresi Azaltma, +8% Hybrid Can Çalma, +6 Mana Yenilenmesi"
+ },
+ 'steel-legplates': {
+  'nameTr': "Çelik Baldırlık",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+35 Fiziksel Savunma"
+ },
+ 'swift-boots': {
+  'nameTr': "Çevik Çizmeler",
+  'summary': "Saldırı hızı",
+  'bonus': "+40 Hareket Hızı, +15% Saldırı Hızı"
+ },
+ 'swift-crossbow': {
+  'nameTr': "Çevik Arbalet",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20% Saldırı Hızı"
+ },
+ 'thunder-belt': {
+  'nameTr': "Gök Gürültüsü Kemeri",
+  'summary': "Tanklar için hasar",
+  'bonus': "+600 Can, +15 Fiziksel Savunma, +15 Büyü Savunması, +20 Hareket Hızı"
+ },
+ 'tome-of-evil': {
+  'nameTr': "Kötülük Kitabı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+30 Büyü Gücü, +2 Mana Yenilenmesi, +10% Bekleme Süresi Azaltma"
+ },
+ 'tough-boots': {
+  'nameTr': "Sağlam Çizmeler",
+  'summary': "Kontrol etkisi süresini azaltma",
+  'bonus': "+40 Hareket Hızı, +18 Büyü Savunması"
+ },
+ 'twilight-armor': {
+  'nameTr': "Alacakaranlık Zırhı",
+  'summary': "Yüksek hasara karşı dayanıklılık",
+  'bonus': "+1200 Can, +15 Fiziksel Savunma"
+ },
+ 'valkyrie-s-shield': {
+  'nameTr': "Valkür Kalkanı",
+  'summary': "Ani büyü hasarına direnç",
+  'bonus': "+900 Can, +48 Büyü Savunması, +2 Can Yenilenmesi"
+ },
+ 'vampire-mallet': {
+  'nameTr': "Vampir Tokmağı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+8 Fiziksel Saldırı, +8% Can Çalma"
+ },
+ 'vitality-crystal': {
+  'nameTr': "Canlılık Kristali",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+230 Can"
+ },
+ 'war-axe': {
+  'nameTr': "Savaş Baltası",
+  'summary': "Sürekli hasar artışı",
+  'bonus': "+35 Fiziksel Saldırı, +400 Can, +10% Bekleme Süresi Azaltma, +8% Hybrid Can Çalma"
+ },
+ 'warrior-boots': {
+  'nameTr': "Savaşçı Çizmeleri",
+  'summary': "Biriken fiziksel savunma",
+  'bonus': "+40 Hareket Hızı, +18 Fiziksel Savunma"
+ },
+ 'wind-of-nature': {
+  'nameTr': "Doğa Rüzgârı",
+  'summary': "Fiziksel hasara geçici bağışıklık",
+  'bonus': "+30 Fiziksel Saldırı, +20% Saldırı Hızı, +10% Can Çalma"
+ },
+ 'windtalker': {
+  'nameTr': "Rüzgâr Konuşanı",
+  'summary': "Alan hasarı",
+  'bonus': "+35% Saldırı Hızı, +20% Kritik Şansı, +20 Hareket Hızı"
+ },
+ 'winter-crown': {
+  'nameTr': "Kış Tacı",
+  'summary': "Geçici hasar bağışıklığı",
+  'bonus': "+45 Uyarlanabilir Saldırı, +400 Can, +5% Bekleme Süresi Azaltma"
+ },
+ 'wishing-lantern': {
+  'nameTr': "Dilek Feneri",
+  'summary': "Yüksek canlı rakiplere karşı",
+  'bonus': "+75 Büyü Gücü, +400 Mana, +10% Bekleme Süresi Azaltma"
  }
- html+='<div class="modal-actions"><a class="btn btn-primary" target="_blank" rel="noopener" href="https://mlbbhub.com/tr/counter">Canlı counter verisi ↗</a><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://mlbbhub.com/tr/matchups">Matchup matrisi ↗</a></div>';
- $("draftResults").innerHTML=html;
-});
-$("clear").addEventListener("click",()=>{document.querySelectorAll(".enemy-select").forEach(s=>s.value="");$("draftResults").innerHTML='<div class="empty">Seçimler temizlendi. Yeni rakip takımını girebilirsin.</div>';});
-$("heroTotal").textContent=heroes.length;$("footerCount").textContent=heroes.length;
-renderHeroes();renderFeatured();
-</script>
-</body>
-</html>
+})){const previous=itemTranslations[slug]||{};itemTranslations[slug]={...previous,...fields,summary:fields.summary==='Temel özellik ve istatistik sağlayan ekipman.'?(previous.summary||'Kaynakta kısa özet yok.'):fields.summary};}
+
+const statTranslations={"Physical Attack":"Fiziksel Saldırı","Magic Power":"Büyü Gücü","Physical Defense":"Fiziksel Savunma","Magic Defense":"Büyü Savunması","HP Regen":"Can Yenilenmesi","HP":"Can","Mana Regen":"Mana Yenilenmesi","Mana":"Mana","Movement Speed":"Hareket Hızı","Attack Speed":"Saldırı Hızı","Crit Chance":"Kritik Şansı","Crit Damage":"Kritik Hasar","Cooldown Reduction":"Bekleme Süresi Azaltma","Physical Penetration":"Fiziksel Delme","Magic Penetration":"Büyü Delmesi","Spell Vamp":"Beceri Can Çalması","Lifesteal":"Can Çalma","Magic Lifesteal":"Büyü Can Çalması","Hybrid Lifesteal":"Hibrit Can Çalması","Adaptive Attack":"Uyarlanabilir Saldırı","Healing Effect":"İyileştirme Etkisi","Slow Reduction":"Yavaşlatma Süresi Azaltma"};
+function trStats(value){if(!value)return value;let s=String(value);for(const [a,b] of Object.entries(statTranslations))s=s.replaceAll(a,b);return s.replace(/(\\d+(?:\\.\\d+)?)% Crit Chance/g,'$1% Kritik Şansı').replace(/(\\d+(?:\\.\\d+)?)% Crit Damage/g,'$1% Kritik Hasar');}
+
+function itemDisplayValue(item,field,fallback){const translated=itemTranslations[item.slug]?.[field];if(translated!==undefined&&translated!==null&&translated!=='')return translated;if(field==='bonus')return trStats(fallback);return fallback;}
+function itemField(item,key){return itemTranslations[item?.slug]?.[key]??item?.[key]}
+function itemText(value){if(value==null)return'';if(typeof value==='string'||typeof value==='number')return String(value);if(Array.isArray(value))return value.map(itemText).filter(Boolean).join(' · ');if(typeof value==='object')return Object.entries(value).map(([k,v])=>k+': '+itemText(v)).join(' · ');return''}
+function itemCategory(x){const v=x.category||x.categories||x.type||'';const values=Array.isArray(v)?v:String(v).split(/[;,|]/);const labels={attack:'Saldırı',magic:'Büyü',defense:'Savunma',movement:'Hareket',jungling:'Orman',roaming:'Dolaşım',physical:'Fiziksel',magical:'Büyü',equipment:'Ekipman',boots:'Çizme'};return [...new Set(values.map(value=>String(value).trim()).filter(Boolean).map(value=>labels[value.toLocaleLowerCase('en-US')]||value))].join(', ')}
+function customItemKey(x){return String(x.slug||x.id||x.name||x.title||'')}
+function getCustomBuild(){try{const value=JSON.parse(localStorage.getItem('dkn-custom-build-v1')||'[]');return Array.isArray(value)?value.slice(0,6):[]}catch(e){return []}}
+function saveCustomBuild(items){try{localStorage.setItem('dkn-custom-build-v1',JSON.stringify(items.slice(0,6)))}catch(e){$('customBuildSummary').textContent='Tarayıcı depolaması kullanılamıyor; seçimler bu oturumda saklanamayabilir.'}}
+function renderCustomBuild(){const selected=getCustomBuild();$('customBuildSlots').innerHTML=Array.from({length:6},(_,i)=>'<label class="item"><b>'+(i+1)+'. eşya yuvası</b><select class="field custom-build-select" data-slot="'+i+'" style="width:100%;margin-top:8px"><option value="">Eşya seç…</option>'+state.items.map(x=>'<option value="'+esc(customItemKey(x))+'" '+(selected[i]===customItemKey(x)?'selected':'')+'>'+esc(itemTranslations[x.slug]?.nameTr||x.name||x.title||'İsimsiz eşya')+'</option>').join('')+'</select></label>').join('');renderCustomBuildSummary()}
+function renderCustomBuildSummary(){const selected=getCustomBuild();const chosen=selected.map(key=>state.items.find(x=>customItemKey(x)===key)).filter(Boolean);$('customBuildSummary').innerHTML='<b>'+chosen.length+'/6 eşya seçildi</b>'+(chosen.length?'<div class="tags">'+chosen.map((x,i)=>'<span class="tag">'+(i+1)+'. '+esc(x.name||x.title)+'</span>').join('')+'</div>':'<p>Henüz eşya seçilmedi.</p>')+'<p class="small muted">Bu dizilim kişisel taslaktır; galibiyet oranı veya istatistiksel öneri iddiası taşımaz.</p>'}
+$('customBuildSlots').addEventListener('change',e=>{const select=e.target.closest('.custom-build-select');if(!select)return;const selected=getCustomBuild();const slot=Number(select.dataset.slot);if(select.value&&selected.some((value,index)=>index!==slot&&value===select.value)){select.value=selected[slot]||'';return}selected[slot]=select.value;saveCustomBuild(selected);renderCustomBuildSummary()});
+$('clearCustomBuild').addEventListener('click',()=>{saveCustomBuild([]);renderCustomBuild()});
+function openItemDetail(key){const item=state.items.find(x=>customItemKey(x)===key);if(!item)return;$('itemDetailTitle').textContent=itemTranslations[item.slug]?.nameTr||item.name||item.title||'Eşya';const fields=[['Kategori',itemCategory(item)],['Fiyat',item.price!==undefined?item.price+' altın':''],['Özet',itemDisplayValue(item,'summary',itemField(item,'summary'))],['Özellikler',itemDisplayValue(item,'bonus',itemField(item,'bonus')||itemField(item,'stats'))],['Özel etki',itemDisplayValue(item,'unique',itemField(item,'unique'))],['Pasif',itemDisplayValue(item,'passive',itemField(item,'passive'))],['Aktif',itemDisplayValue(item,'active',itemField(item,'active'))],['Tarif',item.recipe],['Kullanım',item.bestFor]];$('itemDetailBody').innerHTML=(itemTranslations[item.slug]?'<div class="tags"><span class="tag">Kısmi Türkçe editoryal</span></div>':'')+fields.filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=='').map(x=>'<section class="profileSection"><h3>'+esc(x[0])+'</h3><p class="small muted">'+esc(itemText(x[1]))+'</p></section>').join('')+'<p class="small muted">Kaynak: MLBBDex Public API / Mobile Legends Wiki. “Kısmi Türkçe editoryal” işaretli eşyaların yalnızca çevrilmiş alanları Türkçedir; çevrilmemiş açıklamalar MLBBDex kaynak dilinde gösterilir.</p>';$('itemDetailOverlay').classList.add('open')}
+$('itemGrid').addEventListener('click',e=>{const b=e.target.closest('[data-item-detail]');if(b)openItemDetail(b.dataset.itemDetail)});
+$('itemDetailClose').addEventListener('click',()=>$('itemDetailOverlay').classList.remove('open'));
+$('itemDetailOverlay').addEventListener('click',e=>{if(e.target===$('itemDetailOverlay'))$('itemDetailOverlay').classList.remove('open')});
+const termGlossary=[
+ ['Physical Attack','Fiziksel Saldırı','Fiziksel hasar gücünü artırır.'],
+ ['Magic Power','Büyü Gücü','Büyü hasarı ve büyü katsayılarını artırır.'],
+ ['Physical Defense','Fiziksel Savunma','Fiziksel hasarı azaltır.'],
+ ['Magic Defense','Büyü Savunması','Büyü hasarını azaltır.'],
+ ['HP','Can','Kahramanın toplam can miktarı.'],
+ ['HP Regen','Can Yenilenmesi','Zaman içinde can geri kazandırır.'],
+ ['Attack Speed','Saldırı Hızı','Temel saldırıların hızını artırır.'],
+ ['Critical Chance','Kritik Vuruş Şansı','Kritik saldırı gerçekleşme olasılığı.'],
+ ['Critical Damage','Kritik Hasarı','Kritik saldırıların verdiği ek hasar.'],
+ ['Lifesteal','Can Çalma','Temel saldırı hasarına bağlı can yenileme.'],
+ ['Spell Vamp','Beceri Can Çalması','Beceri hasarına bağlı can yenileme.'],
+ ['Cooldown Reduction','Bekleme Süresi Azaltma','Yeteneklerin yeniden kullanılma süresini kısaltır.'],
+ ['Movement Speed','Hareket Hızı','Harita üzerinde hareket hızını artırır.'],
+ ['Penetration','Delme','Rakibin savunmasının bir bölümünü yok sayar.'],
+ ['Shield','Kalkan','Belirli miktarda hasarı karşılayan koruma.'],
+ ['Crowd Control','Kitle Kontrolü','Rakibin hareketini veya yetenek kullanımını kısıtlayan etkiler.'],
+ ['Slow','Yavaşlatma','Hareket hızını düşürür.'],
+ ['Stun','Sersemletme','Rakibin kısa süre hareket ve eylem yapmasını engeller.'],
+ ['Damage Reduction','Hasar Azaltma','Alınan hasarı belirli oranda düşürür.'],
+ ['Regeneration','Yenilenme','Can veya kaynakların zaman içinde geri kazanılması.'],
+ ['Hybrid Defense','Hibrit Savunma','Fiziksel ve büyü hasarına karşı savunmayı birlikte ifade eder.'],
+ ['Hybrid Penetration','Hibrit Delme','Rakibin fiziksel ve büyü savunmasını birlikte aşmaya yönelik delme türü.'],
+ ['True Damage','Gerçek Hasar','Savunma azaltımından etkilenmeyen hasar türü.'],
+ ['Skill Damage','Yetenek Hasarı','Kahramanın becerileriyle verdiği hasar.'],
+ ['Basic Attack','Temel Saldırı','Normal saldırı düğmesiyle yapılan standart saldırı.'],
+ ['Attack Range','Saldırı Menzili','Bir saldırının hedefe ulaşabildiği uzaklık.'],
+ ['Mana','Mana','Yetenek kullanımı için gereken kaynak.'],
+ ['Energy','Enerji','Bazı kahramanların yeteneklerinde kullandığı özel kaynak.'],
+ ['Adaptive Attack','Uyarlanabilir Saldırı','Kahramanın özelliklerine göre fiziksel saldırı veya büyü gücüne dönüşen saldırı bonusu.'],
+ ['Physical Penetration','Fiziksel Delme','Hedefin fiziksel savunmasının bir bölümünü yok sayar.'],
+ ['Magic Penetration','Büyü Delmesi','Hedefin büyü savunmasının bir bölümünü yok sayar.'],
+ ['Tenacity','Azim','Kitle kontrolü etkilerinin süresini azaltan özellik.'],
+ ['Cooldown','Bekleme Süresi','Bir yetenek veya etkinin yeniden kullanılabilmesi için gereken süre.'],
+ ['Ultimate','Ulti / Nihai Yetenek','Kahramanın genellikle en güçlü ve özel bekleme süresine sahip yeteneği.'],
+ ['Passive','Pasif Yetenek','Ayrı bir düğmeye basmadan çalışan yetenek veya eşya etkisi.'],
+ ['Active','Aktif Etki','Kullanıcı tarafından etkinleştirilen yetenek veya eşya özelliği.'],
+ ['Burst Damage','Ani Yüksek Hasar','Kısa sürede yoğun biçimde verilen hasar.'],
+ ['Damage per Second','Saniye Başına Hasar (DPS)','Bir saniyede verilen ortalama hasar miktarı.'],
+ ['Zoning','Alan Kontrolü','Rakibin belirli bir bölgeye girmesini zorlaştırma veya onu o alandan uzak tutma.'],
+ ['Poke','Yıpratma Hasarı','Rakibi tam çatışmaya girmeden uzaktan ve aralıklı hasarla zayıflatma.'],
+ ['Area of Effect','Etki Alanı (AoE)','Bir yeteneğin aynı anda birden fazla hedefi veya belirli bir bölgeyi etkilemesi.'],
+ ['Projectile','Mermi / Atış','Belirli bir yörüngede ilerleyerek hedefe ulaşan yetenek saldırısı.'],
+ ['Summon','Çağrılan Birim','Kahramanın savaş alanına çağırdığı yardımcı varlık.'],
+ ['Clone','Kopya','Kahramanın oluşturduğu ve onu taklit edebilen kopya birim.'],
+ ['Transform','Dönüşüm','Kahramanın biçimini veya yetenek setini geçici ya da kalıcı değiştirmesi.'],
+ ['Displacement','Konum Değiştirme','Hedefi bulunduğu yerden başka bir konuma taşıyan etki.'],
+ ['Knock Up','Havaya Savurma','Hedefi kısa süre havaya kaldırarak hareketini kesen kontrol etkisi.'],
+ ['Knock Down','Yere Düşürme','Hedefin hareketini keserek yere düşmesine neden olan etki.'],
+ ['Pull','Çekme','Hedefi yeteneği kullanan kahramana veya belirli bir noktaya doğru çekme.'],
+ ['Charge','Hücum','Kahramanın hedefe doğru hızla ilerlediği yetenek hareketi.'],
+ ['Execute','İnfaz','Düşük canlı hedeflere karşı bitirici hasar veya etki.'],
+ ['Suppress','Bastırma','Hedefin çoğu hareket ve yeteneğini engelleyen güçlü kontrol etkisi.'],
+ ['Purify','Arındırma','Kitle kontrolü veya olumsuz etkileri kaldırma.'],
+ ['Immunity','Bağışıklık','Belirli bir hasar veya kontrol etkisinden etkilenmeme durumu.'],
+ ['Invincible','Yenilmezlik','Belirli süre boyunca hasar almama durumu.'],
+ ['Untargetable','Hedef Alınamazlık','Rakiplerin doğrudan hedef seçemediği durum.'],
+ ['Cast Time','Kullanım Süresi','Bir yeteneğin etkinleşmesi için gereken hazırlık süresi.'],
+ ['Projectile Speed','Mermi Hızı','Bir mermi veya atışın hedefe doğru ilerleme hızı.'],
+ ['Mana Regen','Mana Yenilenmesi','Zaman içinde mana kaynağının geri kazanılması.'],
+ ['HP Cost','Can Bedeli','Bir yeteneği kullanırken kahramanın kendi canından harcadığı miktar.'] 
+];
+function renderTermGlossary(){const q=normalizeSearch($('termSearch').value);const rows=termGlossary.filter(x=>normalizeSearch(x.join(' ')).includes(q));$('termGlossaryList').innerHTML=rows.map(x=>'<article class="item"><b>'+esc(x[1])+'</b><div class="tags"><span class="tag">'+esc(x[0])+'</span></div><p>'+esc(x[2])+'</p></article>').join('')||'<div class="empty">Terim bulunamadı.</div>'}
+$('termSearch').addEventListener('input',renderTermGlossary);
+function renderItems(){const q=normalizeSearch($('itemSearch').value),cat=normalizeSearch($('itemCategory').value);const list=state.items.filter(x=>{const hay=normalizeSearch([itemTranslations[x.slug]?.nameTr,x.name,x.title,itemField(x,'summary'),itemField(x,'bonus'),itemField(x,'unique'),itemField(x,'stats'),itemField(x,'passive'),itemField(x,'effect'),itemField(x,'active'),x.recipe,x.recipes,x.bestFor].map(itemText).join(' '));const categories=normalizeSearch(itemCategory(x));return hay.includes(q)&&(!cat||categories.includes(cat))});$('itemInfo').textContent=list.length+' eşya';$('itemGrid').innerHTML=list.map(x=>{const stats=itemText(itemDisplayValue(x,'bonus',itemField(x,'bonus')||itemField(x,'stats'))),unique=itemText(itemDisplayValue(x,'unique',itemField(x,'unique'))),summary=itemText(itemDisplayValue(x,'summary',itemField(x,'summary'))),passive=itemText(itemDisplayValue(x,'passive',itemField(x,'passive')||itemField(x,'effect')||x.description)),active=itemText(itemDisplayValue(x,'active',itemField(x,'active'))),price=itemText(x.price),recipe=itemText(x.recipe||x.recipes||x.components||x.builds_from),bestFor=itemText(x.bestFor),icon=itemImage(x);return '<article class="item">'+(icon?'<img class="itemIcon" src="'+esc(icon)+'" alt="" loading="lazy">':'')+'<b>'+esc(x.name||x.title||'İsimsiz eşya')+'</b><div class="tags"><span class="tag">'+esc(itemCategory(x)||'Kategori yok')+'</span>'+(price?'<span class="tag">'+esc(price)+' altın</span>':'')+(itemTranslations[x.slug]?'<span class="tag">Kısmi Türkçe editoryal</span>':'')+'</div>'+(summary?'<p>'+esc(summary)+'</p>':'')+(stats?'<p><b>Özellikler:</b> '+esc(stats)+'</p>':'')+(unique?'<p><b>Özel etki:</b> '+esc(unique)+'</p>':'')+(passive?'<p><b>Pasif:</b> '+esc(passive)+'</p>':'')+(active?'<p><b>Aktif:</b> '+esc(active)+'</p>':'')+(recipe?'<p><b>Tarif:</b> '+esc(recipe)+'</p>':'')+(bestFor?'<p><b>Kullanım:</b> '+esc(bestFor)+'</p>':'')+(!summary&&!stats&&!unique&&!passive&&!active&&!recipe&&!bestFor?'<p>Açıklama kaynağında belirtilmemiş.</p>':'')+'<button class="secondary" data-item-detail="'+esc(customItemKey(x))+'" style="margin-top:10px">Tüm ayrıntılar</button></article>'}).join('')||'<div class="empty">Eşya bulunamadı.</div>'}
+function patchVersion(p){return String(p.version||p.name||p.slug||p.id||p.patch||'')}
+function renderPatches(){const list=state.patches.slice(0,12);$('patchList').innerHTML=list.map(p=>{const v=patchVersion(p);return '<div class="result"><div class="row" style="justify-content:space-between"><div><h4>Yama '+esc(v||'Kayıt')+'</h4><span class="small muted">'+esc(p.date||p.release_date||p.releaseDate||'Tarih belirtilmemiş')+'</span></div><button class="secondary" data-patch="'+esc(v)+'" '+(!v?'disabled':'')+'>Değişiklikleri gör</button></div><p class="small muted">'+esc(p.summary||p.description||p.title||'Yeni kahramanlar ve denge değişiklikleri için yama ayrıntısını aç.')+'</p></div>'}).join('')||'<div class="empty">Yama verisi bulunamadı.</div>'}
+const patchLabels={notes:'Yama notları',patchNotes:'Yama notları',patch_notes:'Yama notları',newHeroes:'Yeni kahramanlar',new_heroes:'Yeni kahramanlar',heroes:'Kahramanlar',heroChanges:'Kahraman değişiklikleri',hero_changes:'Kahraman değişiklikleri',adjustments:'Denge değişiklikleri',changes:'Değişiklikler',balanceChanges:'Denge değişiklikleri',balance_changes:'Denge değişiklikleri',buffs:'Güçlendirmeler',nerfs:'Zayıflatmalar',nerf:'Zayıflatma',buff:'Güçlendirme',fixes:'Hata düzeltmeleri',bugFixes:'Hata düzeltmeleri',bug_fixes:'Hata düzeltmeleri',events:'Etkinlikler',items:'Eşyalar',equipment:'Ekipman',emblems:'Amblemler',spells:'Savaş büyüleri',battleSpells:'Savaş büyüleri',battle_spells:'Savaş büyüleri',version:'Sürüm',patch:'Yama',date:'Tarih',releaseDate:'Yayın tarihi',release_date:'Yayın tarihi',publishedAt:'Yayın tarihi',published_at:'Yayın tarihi',summary:'Özet',description:'Açıklama',details:'Ayrıntılar',content:'İçerik',title:'Başlık',name:'Ad',hero:'Kahraman',heroName:'Kahraman',hero_name:'Kahraman',role:'Rol',type:'Tür',category:'Kategori',old:'Önceki değer',new:'Yeni değer',before:'Önce',after:'Sonra',previous:'Önceki',current:'Güncel',value:'Değer',effect:'Etki',skill:'Yetenek',skills:'Yetenekler',attribute:'Özellik',attributes:'Özellikler',stat:'İstatistik',stats:'İstatistikler',cooldown:'Bekleme süresi',damage:'Hasar',mana:'Mana',hp:'Can',attack:'Saldırı',defense:'Savunma',source:'Kaynak'};
+function patchLabel(k){return patchLabels[k]||String(k).replace(/([A-Z])/g,' $1').replace(/[_-]/g,' ').replace(/^./,s=>s.toLocaleUpperCase('tr-TR'))}
+function patchNode(value,key='',depth=0){if(value===null||value===undefined||depth>5)return '';if(typeof value==='string'||typeof value==='number'||typeof value==='boolean')return '<div class="skill"><b>'+esc(patchLabel(key)||'Bilgi')+'</b><p>'+esc(value)+'</p></div>';if(Array.isArray(value)){if(!value.length)return '';return '<section class="profileSection"><h3>'+esc(patchLabel(key))+'</h3>'+value.map((v,i)=>patchNode(v,typeof v==='object'?(v.name||v.hero||v.version||('Kayıt '+(i+1))):String(i+1),depth+1)).join('')+'</section>'}if(typeof value==='object'){const entries=Object.entries(value).filter(([k])=>!['source','attribution','id','slug','url','image','icon','createdAt','updatedAt','created_at','updated_at'].includes(k));if(!entries.length)return '';return '<section class="profileSection"><h3>'+esc(patchLabel(key)||'Ayrıntılar')+'</h3>'+entries.map(([k,v])=>patchNode(v,k,depth+1)).join('')+'</section>'}return ''}
+async function loadPatchDetail(version){$('patchDetailTitle').textContent='Yama '+version;$('patchDetailBody').innerHTML='<p class="loading">Yama değişiklikleri getiriliyor…</p>';$('patchDetailOverlay').classList.add('open');try{const response=await api('/patches/'+encodeURIComponent(version)+'?locale=en');const data=response?.data??response;const content=patchNode(data,'',0);$('patchDetailBody').innerHTML=(content||'<div class="empty">Bu yama için ayrıntılı değişiklik kaydı bulunamadı.</div>')+'<p class="small muted">Kaynak: MLBBDex Public API · Metinler kaynak dilinde gösterilir; otomatik Türkçe çeviri yapılmaz.</p>'}catch(e){$('patchDetailBody').innerHTML='<div class="empty">Yama ayrıntısı alınamadı: '+esc(e.message)+'</div>'}}
+$('patchList').addEventListener('click',e=>{const b=e.target.closest('[data-patch]');if(b&&!b.disabled)loadPatchDetail(b.dataset.patch)});
+$('patchDetailClose').addEventListener('click',()=>$('patchDetailOverlay').classList.remove('open'));
+$('patchDetailOverlay').addEventListener('click',e=>{if(e.target===$('patchDetailOverlay'))$('patchDetailOverlay').classList.remove('open')});
+function formatRate(value){if(value===null||value===undefined||value==='')return 'Veri yok';const n=Number(value);return Number.isFinite(n)?n.toFixed(2)+'%':'Veri yok'}
+function renderRankings(){const rows=state.rankings.slice(0,20),measuredAt=state.rankings.measuredAt,stamp=measuredAt?new Date(measuredAt):null,ageDays=stamp&&!Number.isNaN(stamp.getTime())?Math.floor((Date.now()-stamp.getTime())/86400000):null,ageNote=ageDays!==null&&ageDays>14?' <span class="tag">Veri 14 günden eski</span>':'';$('rankingList').innerHTML='<div class="small muted">Kaynağın meta ölçüm zamanı: '+esc(formatSourceDate(measuredAt))+'. Bu tarih sayfanın açıldığı zamanı değil, istatistiğin kaynakta ölçüldüğü zamanı gösterir. Düşük örneklemli kahramanlar ayrıca işaretlenir. '+ageNote+'</div>'+rows.map((h,i)=>'<div class="result"><div class="row" style="justify-content:space-between"><b>'+(i+1)+'. '+esc(h.name||h.slug)+'</b><span class="tag">Kademe '+esc(h.tier||'?')+(h.lowSample?' · Az veri':'')+'</span></div><div class="row small muted" style="margin-top:6px"><span>Kazanma <b>'+formatRate(h.winRate)+'</b></span><span>Yasaklama '+formatRate(h.banRate)+'</span><span>Seçilme '+formatRate(h.pickRate)+'</span></div></div>').join('')||'<div class="empty">Meta sıralaması yok.</div>'}
+async function loadBuilds(){if(!$('buildHero').value){$('buildResults').innerHTML='<div class="empty">Önce kahraman seç.</div>';return}const id=$('buildHero').value;$('buildResults').innerHTML='<p class="loading">Oynanmış eşya dizilimleri getiriliyor…</p>';try{let p=state.buildCache.get(id);if(!p){p=api('/heroes/'+encodeURIComponent(id)+'/builds');state.buildCache.set(id,p)}const payload=await p;const data=payload?.data??payload;const lane=$('buildLane').value;const rank=$('buildRank').value;const lanes=lane?[[lane,data[lane]]]:Object.entries(data||{});let out=[];for(const [ln,rankGroups] of lanes){if(!rankGroups)continue;const builds=Array.isArray(rankGroups)?rankGroups:(rankGroups?.[rank]||[]);for(const build of builds)out.push({lane:ln,build})}out=out.slice(0,9);$('buildResults').innerHTML=out.map((x,i)=>'<div class="result"><div class="row" style="justify-content:space-between"><h4>'+esc(x.lane)+' · Dizilim '+(i+1)+'</h4><span class="rate">'+(Number.isFinite(Number(x.build.winRate))?Number(x.build.winRate).toFixed(2)+'% galibiyet':'')+'</span></div><div class="tags">'+(x.build.items||[]).map((it,j)=>'<span class="tag">'+(j+1)+'. '+esc(typeof it==='string'?it:(it.name||it.item||'Eşya'))+'</span>').join('')+'</div><p class="small muted">Amblem: '+esc(x.build.emblem?.name||x.build.emblem||'Belirtilmemiş')+' · Savaş büyüsü: '+esc(x.build.spell?.name||x.build.spell||'Belirtilmemiş')+' · Seçilme: '+(Number.isFinite(Number(x.build.pickRate))?Number(x.build.pickRate).toFixed(2)+'%':'Veri yok')+'</p></div>').join('')||'<div class="empty">Bu koridor ve rütbe için build kaydı bulunamadı.</div>'}catch(e){$('buildResults').innerHTML='<div class="empty">Build verisi alınamadı: '+esc(e.message)+'</div>'}}
+
+async function loadAll(){
+ setStatus(false,'Veriler yükleniyor…');
+ $('catalogInfo').textContent='Kahraman listesi bekleniyor…';
+ const endpoints=[
+  {label:'kahramanlar',path:'/heroes',apply:payload=>{
+   state.heroes=arr(payload);$('heroCount').textContent=payload?.total??state.heroes.length;
+   renderHeroes();renderDraftGrid();renderSlots();renderAllySlots();renderAllyGrid();renderCustomBuild();
+   $('buildHero').innerHTML='<option value="">Kahraman seç</option>'+state.heroes.map(h=>'<option value="'+esc(slug(h))+'">'+esc(name(h))+'</option>').join('');
+   if(state.heroes.length)loadHeroPortraits();
+  }},
+  {label:'eşyalar',path:'/items?locale=en',apply:payload=>{state.items=arr(payload);$('itemCount').textContent=payload?.total??state.items.length;renderItems();renderTermGlossary()}},
+  {label:'yamalar',path:'/patches',apply:payload=>{state.patches=arr(payload);$('patchCount').textContent=payload?.total??state.patches.length;renderPatches()}},
+  {label:'meta',path:'/rankings',apply:payload=>{state.rankings=payload?.data?.heroes||[];state.rankings.measuredAt=payload?.data?.measuredAt||'';renderRankings()}}
+ ];
+ let completed=0;const failures=[];
+ await Promise.all(endpoints.map(async endpoint=>{
+  try{const payload=await api(endpoint.path);endpoint.apply(payload);completed++;state.lastFetch=new Date();$('updatedAt').textContent='Son başarılı veri kontrolü: '+state.lastFetch.toLocaleString('tr-TR');}
+  catch(error){failures.push(endpoint.label);console.warn('DKN API '+endpoint.label+' verisi alınamadı:',error);}
+  if(endpoint.label==='kahramanlar'&&!state.heroes.length){
+   $('heroGrid').innerHTML='<div class="empty">Kahraman listesi alınamadı. Bağlantı veya veri servisi yanıt vermedi. “Veriyi yenile” ile tekrar deneyebilirsin.</div>';
+   $('catalogInfo').textContent='Kahraman verisi alınamadı';
+  }
+  if(completed||failures.length){
+   setStatus(failures.length===0&&completed===endpoints.length,failures.length?'Kısmi bağlantı · Eksik: '+failures.join(', '):'Veriler yükleniyor…');
+   if(state.heroes.length)$('catalogInfo').textContent=state.heroes.length+' kahraman'+(failures.length?' · Eksik: '+failures.join(', '):'');
+  }
+ }));
+ if(!failures.length)setStatus(true,'Tüm veri kaynakları bağlı');
+ else setStatus(false,'Kısmi bağlantı · Eksik: '+failures.join(', '));
+ if(!completed){$('catalogInfo').textContent='Veri servisine ulaşılamadı';if(!state.heroes.length)$('heroGrid').innerHTML='<div class="empty">Veri kaynağına erişilemedi. İnternet bağlantını kontrol edip yeniden dene.</div>'}
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!=='view-'+b.dataset.tab))}));
+['heroSearch','roleFilter','laneFilter'].forEach(id=>$(id).addEventListener('input',renderHeroes));$('draftSearch').addEventListener('input',renderDraftGrid);$('itemSearch').addEventListener('input',renderItems);$('itemCategory').addEventListener('change',renderItems);bindHeroClicks($('draftGrid'));$('allySearch').addEventListener('input',renderAllyGrid);$('allyGrid').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(!b)return;const id=b.dataset.hero;if(state.allies.includes(id)||state.allies.length>=5)return;state.allies.push(id);renderAllySlots();renderAllyGrid()});$('allySlots').addEventListener('click',e=>{const b=e.target.closest('[data-ally-remove]');if(!b)return;state.allies=state.allies.filter(id=>id!==b.dataset.allyRemove);renderAllySlots();renderAllyGrid()});$('clearAllies').addEventListener('click',()=>{state.allies=[];renderAllySlots();renderAllyGrid()});$('enemySlots').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;state.enemies=state.enemies.filter(x=>x!==b.dataset.remove);renderSlots();renderDraftGrid()});$('clearDraft').addEventListener('click',()=>{state.enemies=[];renderSlots();renderDraftGrid();$('analysisResults').innerHTML='<div class="empty">Rakip seçimi temizlendi.</div>'});$('analyzeBtn').addEventListener('click',analyze);$('clearDraft').addEventListener('click',()=>{if($('itemCounterResults'))loadItemCounters()});$('refreshBtn').addEventListener('click',loadAll);$('loadBuilds').addEventListener('click',loadBuilds);$('refreshItemCounters').addEventListener('click',loadItemCounters);
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+loadAll();
+</script></body></html>
