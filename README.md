@@ -49,7 +49,6 @@ API yanıtlarında yer alan kaynak atıfları korunmalıdır. Wiki kaynaklı olg
 Bu proje statik HTML/CSS/JS olarak çalışır; paket kurulumuna ihtiyaç duymaz. GitHub Pages veya başka bir HTTPS statik barındırma üzerinden yayınlanabilir. Tarayıcı CORS ve mobil Safari testleri yapılmadan üretim kararlılığı varsayılmamalıdır.
 
 ## Henüz yapılacaklar
-- Uygulama içi Türkçe terim sözlüğü ve eşya açıklamalarının yerelleştirilmesi
-
+- Kaynak eşya ve yetenek açıklamalarının kontrollü Türkçe yerelleştirilmesi
 - Yama değişikliklerinin otomatik Türkçe yerelleştirilmesi
 - Uçtan uca iPhone Safari testi ve erişilebilirlik iyileştirmeleri
