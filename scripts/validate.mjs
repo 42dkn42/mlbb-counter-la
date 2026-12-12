@@ -19,6 +19,8 @@ assert.ok(html.includes("/heroes/'+encodeURIComponent(id)+'/builds") && html.inc
 assert.ok(html.includes('group.strong') && html.includes('group.weak') && html.includes('advantage'), 'Kahraman eşleşmeleri güçlü/zayıf ölçüm listelerini kullanmalı.');
 assert.ok(html.includes('matchupHeroCard') && html.includes('matchupPortrait'), 'Eşleşme kartlarında kahraman görselleri bulunmalı.');
 assert.ok(html.includes('buildItemVisual') && html.includes('itemVisual'), 'Dizilim ve karşı eşya kartlarında eşya görselleri bulunmalı.');
+assert.ok(html.includes('async function loadHeroPortraits') && html.includes("api('/heroes/'+encodeURIComponent(slug(h)))") && html.includes('detail.images.portrait'), 'Kahraman kataloğu tam profil API kaynağından portre görsellerini yüklemeli.');
+assert.ok(html.includes('.card .portrait{width:68px') && html.includes('loadHeroPortraits();'), 'Katalog kahraman portreleri yeterli boyutta gösterilmeli ve açılışta yüklenmeli.');
 
 for (const required of ['heroGrid','enemySlots','allySlots','itemCounterResults','patchDetailOverlay','profileOverlay','rankingList']) {
   assert.ok(html.includes('id="'+required+'"'), 'Eksik arayüz öğesi: '+required);
