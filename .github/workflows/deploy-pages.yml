@@ -28,6 +28,9 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Prepare same-origin data snapshot (avoid browser CORS)
+        run: node scripts/sync-data.mjs
+
       - name: Upload static application
         uses: actions/upload-pages-artifact@v3
         with:
