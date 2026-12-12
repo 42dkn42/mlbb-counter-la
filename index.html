@@ -143,14 +143,527 @@ const itemTranslations={
  'malefic-roar':{summary:'Yüksek fiziksel delme',bonus:'+60 Fiziksel Saldırı',passive:'Zırh Delici: Fiziksel Delmeyi %30 artırır. Kırıcı: Saldırdığın düşmanın her 1 Fiziksel Savunma puanı için %0,1 ek Fiziksel Delme kazanırsın; en fazla %30.'},
  'divine-glaive':{summary:'Büyü delmesi',bonus:'+65 Büyü Gücü',passive:'Büyü Kırıcı: Saldırdığın düşmanın her 1 Büyü Savunması puanı için %0,1 ek Büyü Delmesi kazanırsın; en fazla %20.'}
 };
-function itemDisplayValue(item,field,fallback){const translated=itemTranslations[item.slug]?.[field];return translated!==undefined&&translated!==null&&translated!==''?translated:fallback;}
+Object.assign(itemTranslations,{
+ 'antique-cuirass': {
+  'nameTr': "Antik Zırh",
+  'summary': "Fiziksel yetenek hasarını azaltır",
+  'bonus': "+920 Can, +40 Fiziksel Savunma, +4 Can Yenilenmesi"
+ },
+ 'arcane-boots': {
+  'nameTr': "Gizemli Çizmeler",
+  'summary': "Büyü delmesi",
+  'bonus': "+40 Hareket Hızı, +15 Büyü Gücü, +10 Büyü Delmesi"
+ },
+ 'ares-belt': {
+  'nameTr': "Ares Kemeri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+600 Can"
+ },
+ 'azure-blade': {
+  'nameTr': "Mavi Kılıç",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+5 Mana Yenilenmesi, +5% Bekleme Süresi Azaltma"
+ },
+ 'berserker-s-fury': {
+  'nameTr': "Berserkerin Öfkesi",
+  'summary': "Kritik şansı ve hasarı",
+  'bonus': "+60 Fiziksel Saldırı, +25% Kritik Şansı"
+ },
+ 'black-ice-shield': {
+  'nameTr': "Kara Buz Kalkanı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20 Fiziksel Savunma, +20 Büyü Savunması"
+ },
+ 'blade-armor': {
+  'nameTr': "Bıçaklı Zırh",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+80 Fiziksel Savunma"
+ },
+ 'blade-of-despair': {
+  'nameTr': "Umutsuzluk Kılıcı",
+  'summary': "En yüksek fiziksel saldırı",
+  'bonus': "+160 Fiziksel Saldırı, +5% Hareket Hızı"
+ },
+ 'blade-of-the-heptaseas': {
+  'nameTr': "Yedi Deniz Kılıcı",
+  'summary': "Suikastçılar için uygun",
+  'bonus': "+70 Fiziksel Saldırı, +250 Can"
+ },
+ 'blood-wings': {
+  'nameTr': "Kan Kanatları",
+  'summary': "Hız sağlayan kalkan",
+  'bonus': "+90 Büyü Gücü"
+ },
+ 'bloodlust-axe': {
+  'nameTr': "Kana Susamış Balta",
+  'summary': "Beceri can çalması",
+  'bonus': "+70 Fiziksel Saldırı, +10% Bekleme Süresi Azaltma"
+ },
+ 'book-of-sages': {
+  'nameTr': "Bilgeler Kitabı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+8 Büyü Gücü, +5% Bekleme Süresi Azaltma"
+ },
+ 'boots': {
+  'nameTr': "Çizme",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20 Hareket Hızı"
+ },
+ 'brute-force-breastplate': {
+  'nameTr': "Kaba Kuvvet Zırhı",
+  'summary': "Saldırı, hareket hızı ve kontrol direnci",
+  'bonus': "+800 Can, +20 Fiziksel Savunma, +10% Bekleme Süresi Azaltma"
+ },
+ 'bud-of-hope': {
+  'nameTr': "Umut Tomurcuğu",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+250 Can"
+ },
+ 'calamity-reaper': {
+  'nameTr': "Felaket Tırpanı",
+  'summary': "Güçlendirilmiş temel saldırılar",
+  'bonus': "+70 Büyü Gücü, +100 Mana, +6 Mana Yenilenmesi, +10% Bekleme Süresi Azaltma"
+ },
+ 'chastise-pauldron': {
+  'nameTr': "Azap Omuzluğu",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+900 Can, +40 Fiziksel Savunma"
+ },
+ 'clock-of-destiny': {
+  'nameTr': "Kader Saati",
+  'summary': "Büyü tankları için",
+  'bonus': "+45 Büyü Gücü, +400 Can, +400 Mana, +10% Bekleme Süresi Azaltma"
+ },
+ 'concentrated-energy': {
+  'nameTr': "Yoğunlaştırılmış Enerji",
+  'summary': "Sürekli hasar artışı",
+  'bonus': "+75 Büyü Gücü, +400 Can"
+ },
+ 'corrosion-scythe': {
+  'nameTr': "Aşındırıcı Tırpan",
+  'summary': "Temel saldırıyla yavaşlatma",
+  'bonus': "+30 Fiziksel Saldırı, +30% Saldırı Hızı, +5% Hareket Hızı"
+ },
+ 'cursed-helmet': {
+  'nameTr': "Lanetli Miğfer",
+  'summary': "Dayanıklılık ve koridor temizleme",
+  'bonus': "+1200 Can, +20 Büyü Savunması"
+ },
+ 'dagger': {
+  'nameTr': "Hançer",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+15 Fiziksel Saldırı"
+ },
+ 'demon-hunter-sword': {
+  'nameTr': "Şeytan Avcısı Kılıcı",
+  'summary': "Tanklara karşı etkili",
+  'bonus': "+35 Fiziksel Saldırı, +20% Saldırı Hızı"
+ },
+ 'demon-shoes': {
+  'nameTr': "Şeytan Çizmeleri",
+  'summary': "Hızlı mana yenilenmesi",
+  'bonus': "+40 Hareket Hızı, +10 Mana Yenilenmesi"
+ },
+ 'divine-glaive': {
+  'nameTr': "İlahi Mızrak",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+65 Büyü Gücü"
+ },
+ 'dominance-ice': {
+  'nameTr': "Hâkimiyet Buzu",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+40 Fiziksel Savunma, +40 Büyü Savunması, +5% Hareket Hızı"
+ },
+ 'dreadnaught-armor': {
+  'nameTr': "Korkusuz Zırh",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+30 Fiziksel Savunma"
+ },
+ 'elegant-gem': {
+  'nameTr': "Zarif Mücevher",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+300 Can, +380 Mana"
+ },
+ 'enchanted-talisman': {
+  'nameTr': "Büyülü Tılsım",
+  'summary': "Mana yenilenmesi ve bekleme süresi azaltma",
+  'bonus': "+70 Büyü Gücü, +300 Can, +15% Bekleme Süresi Azaltma"
+ },
+ 'endless-battle': {
+  'nameTr': "Sonsuz Savaş",
+  'summary': "Güçlendirilmiş temel saldırılar",
+  'bonus': "+60 Fiziksel Saldırı, +250 Can, +10% Bekleme Süresi Azaltma, +5% Hareket Hızı, +5 Mana Yenilenmesi"
+ },
+ 'exotic-veil': {
+  'nameTr': "Egzotik Peçe",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+30 Büyü Gücü, +5% Hareket Hızı"
+ },
+ 'expert-gloves': {
+  'nameTr': "Usta Eldivenleri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+30 Uyarlanabilir Saldırı,"
+ },
+ 'feather-of-heaven': {
+  'nameTr': "Cennet Tüyü",
+  'summary': "Büyü hasarlı temel saldırılar",
+  'bonus': "+60 Büyü Gücü, +20% Saldırı Hızı, +10% Can Çalma, +5% Bekleme Süresi Azaltma"
+ },
+ 'flask-of-the-oasis': {
+  'nameTr': "Vaha Şişesi",
+  'summary': "Takım arkadaşlarını koruma",
+  'bonus': "+60 Büyü Gücü, +300 Can, +10% Bekleme Süresi Azaltma"
+ },
+ 'fleeting-time': {
+  'nameTr': "Geçici Zaman",
+  'summary': "Ulti bekleme süresini azaltma",
+  'bonus': "+30 Uyarlanabilir Saldırı, +600 Can, +15% Bekleme Süresi Azaltma"
+ },
+ 'flower-of-hope': {
+  'nameTr': "Umut Çiçeği",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+5% Uyarlanabilir Saldırı"
+ },
+ 'fury-hammer': {
+  'nameTr': "Öfke Çekici",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+35 Fiziksel Saldırı"
+ },
+ 'genius-wand': {
+  'nameTr': "Deha Asası",
+  'summary': "Büyü savunmasını düşürme",
+  'bonus': "+75 Büyü Gücü, +5% Hareket Hızı"
+ },
+ 'glowing-wand': {
+  'nameTr': "Parlayan Asa",
+  'summary': "Can ve kalkan yenilenmesini azaltma",
+  'bonus': "+60 Büyü Gücü, +300 Can, +5% Hareket Hızı"
+ },
+ 'golden-staff': {
+  'nameTr': "Altın Asa",
+  'summary': "Saldırı etkilerini güçlendirme",
+  'bonus': "+55 Fiziksel Saldırı, +15% Saldırı Hızı"
+ },
+ 'great-dragon-spear': {
+  'nameTr': "Büyük Ejderha Mızrağı",
+  'summary': "Bekleme süresi azaltma ve kritik",
+  'bonus': "+70 Fiziksel Saldırı, +10% Bekleme Süresi Azaltma, +20% Kritik Şansı"
+ },
+ 'guardian-helmet': {
+  'nameTr': "Muhafız Miğferi",
+  'summary': "Sürekli can yenilenmesi",
+  'bonus': "+1800 Can, +20 Can Yenilenmesi"
+ },
+ 'haas-claws': {
+  'nameTr': "Haas Pençeleri",
+  'summary': "Can çalma",
+  'bonus': "+40 Fiziksel Saldırı, +15% Saldırı Hızı, +20% Kritik Şansı"
+ },
+ 'healing-necklace': {
+  'nameTr': "Şifa Kolyesi",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+4 Can Yenilenmesi"
+ },
+ 'hero-s-ring': {
+  'nameTr': "Kahraman Yüzüğü",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+150 Can, +5% Bekleme Süresi Azaltma"
+ },
+ 'holy-crystal': {
+  'nameTr': "Kutsal Kristal",
+  'summary': "Yüksek büyü gücü",
+  'bonus': "+165 Büyü Gücü"
+ },
+ 'hunter-strike': {
+  'nameTr': "Avcı Darbesi",
+  'summary': "Kısa süreli hız artışı",
+  'bonus': "+80 Fiziksel Saldırı, +10% Bekleme Süresi Azaltma"
+ },
+ 'ice-queen-wand': {
+  'nameTr': "Buz Kraliçesinin Asası",
+  'summary': "Beceri isabetinde yavaşlatma",
+  'bonus': "+60 Büyü Gücü, +10% Beceri Can Çalması, +300 Can, +7% Hareket Hızı"
+ },
+ 'immortality': {
+  'nameTr': "Ölümsüzlük",
+  'summary': "Ölümden sonra dirilme",
+  'bonus': "+850 Can, +15 Fiziksel Savunma"
+ },
+ 'iron-hunting-bow': {
+  'nameTr': "Demir Av Yayı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+10 Fiziksel Saldırı, +5% Bekleme Süresi Azaltma"
+ },
+ 'javelin': {
+  'nameTr': "Cirit",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+8% Kritik Şansı"
+ },
+ 'knife': {
+  'nameTr': "Bıçak",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+10% Saldırı Hızı"
+ },
+ 'lantern-of-hope': {
+  'nameTr': "Umut Feneri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20 Büyü Gücü, +4% Hareket Hızı, +2% Bekleme Süresi Azaltma"
+ },
+ 'leather-jerkin': {
+  'nameTr': "Deri Yelek",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+14 Fiziksel Savunma"
+ },
+ 'legion-sword': {
+  'nameTr': "Lejyon Kılıcı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+60 Fiziksel Saldırı"
+ },
+ 'lightning-truncheon': {
+  'nameTr': "Yıldırım Asası",
+  'summary': "Alan hasarı",
+  'bonus': "+75 Büyü Gücü, +400 Mana, +10% Bekleme Süresi Azaltma"
+ },
+ 'magic-blade': {
+  'nameTr': "Büyü Kılıcı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+35 Fiziksel Saldırı, +10% Can Çalma"
+ },
+ 'magic-necklace': {
+  'nameTr': "Büyü Kolyesi",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+2 Mana Yenilenmesi"
+ },
+ 'magic-potion': {
+  'nameTr': "Büyü İksiri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman."
+ },
+ 'magic-resist-cloak': {
+  'nameTr': "Büyü Direnci Pelerini",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+14 Büyü Savunması"
+ },
+ 'magic-shoes': {
+  'nameTr': "Büyü Çizmeleri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+40 Hareket Hızı, +10% Bekleme Süresi Azaltma, +150 Can"
+ },
+ 'magic-wand': {
+  'nameTr': "Büyü Asası",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+45 Büyü Gücü"
+ },
+ 'malefic-gun': {
+  'nameTr': "Uğursuz Tüfek",
+  'summary': "Temel saldırı menzilini artırma",
+  'bonus': "+40 Fiziksel Saldırı, +20% Saldırı Hızı"
+ },
+ 'malefic-roar': {
+  'nameTr': "Uğursuz Kükreyiş",
+  'summary': "Yüksek fiziksel delme",
+  'bonus': "+60 Fiziksel Saldırı"
+ },
+ 'molten-essence': {
+  'nameTr': "Erimiş Öz",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+540 Can"
+ },
+ 'mystery-codex': {
+  'nameTr': "Gizem Kodeksi",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+15 Büyü Gücü"
+ },
+ 'mystic-container': {
+  'nameTr': "Mistik Kap",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+15 Büyü Gücü, +8% Beceri Can Çalması"
+ },
+ 'necklace-of-durance': {
+  'nameTr': "Dayanıklılık Kolyesi",
+  'summary': "Can ve kalkan yenilenmesini azaltma",
+  'bonus': "+60 Büyü Gücü, +300 Can, +380 Mana, +5% Bekleme Süresi Azaltma"
+ },
+ 'ogre-tomahawk': {
+  'nameTr': "Ogre Savaş Baltası",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+25 Fiziksel Saldırı, +230 Can"
+ },
+ 'oracle': {
+  'nameTr': "Kâhin",
+  'summary': "Kalkan ve yenilenme etkisini artırma",
+  'bonus': "+850 Can, +20 Fiziksel Savunma, +20 Büyü Savunması, +10% Bekleme Süresi Azaltma"
+ },
+ 'power-crystal': {
+  'nameTr': "Güç Kristali",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+280 Mana"
+ },
+ 'power-potion': {
+  'nameTr': "Güç İksiri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman."
+ },
+ 'queen-s-wings': {
+  'nameTr': "Kraliçenin Kanatları",
+  'summary': "Düşük canda savunma ve karşılık",
+  'bonus': "+750 Can, +30 Uyarlanabilir Saldırı, +10% Bekleme Süresi Azaltma, +10% Beceri Can Çalması"
+ },
+ 'radiant-armor': {
+  'nameTr': "Işıltılı Zırh",
+  'summary': "Büyü hasarına karşı savunma",
+  'bonus': "+950 Can, +40 Büyü Savunması, +12 Can Yenilenmesi"
+ },
+ 'rapid-boots': {
+  'nameTr': "Atik Çizmeler",
+  'summary': "Hareket hızı",
+  'bonus': "+55 Hareket Hızı, +35% Yavaşlatma Süresi Azaltma, +12 Can Yenilenmesi"
+ },
+ 'regular-spear': {
+  'nameTr': "Standart Mızrak",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20 Fiziksel Saldırı, +10% Saldırı Hızı"
+ },
+ 'rock-potion': {
+  'nameTr': "Kaya İksiri",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman."
+ },
+ 'rogue-meteor': {
+  'nameTr': "Haydut Meteoru",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+15% Saldırı Hızı, +10% Kritik Şansı"
+ },
+ 'rose-gold-meteor': {
+  'nameTr': "Gül Altın Meteoru",
+  'summary': "Düşük canda kalkan",
+  'bonus': "+30 Fiziksel Saldırı, +20% Saldırı Hızı, +10% Can Çalma"
+ },
+ 'scarlet-phantom': {
+  'nameTr': "Kızıl Hayalet",
+  'summary': "Kritik ve saldırı hızı",
+  'bonus': "+30 Fiziksel Saldırı, +20% Saldırı Hızı, +25% Kritik Şansı"
+ },
+ 'sea-halberd': {
+  'nameTr': "Deniz Teberisi",
+  'summary': "Can ve kalkan yenilenmesini azaltma",
+  'bonus': "+80 Fiziksel Saldırı, +20% Saldırı Hızı"
+ },
+ 'shadow-twinblades': {
+  'nameTr': "Gölge İkiz Bıçakları",
+  'summary': "Suikastçılar için uygun",
+  'bonus': "+75 Büyü Gücü, +15% Magic Can Çalma, +5% Hareket Hızı"
+ },
+ 'shimmering-lantern': {
+  'nameTr': "Işıltılı Fener",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20 Büyü Gücü, +5% Hareket Hızı"
+ },
+ 'silence-robe': {
+  'nameTr': "Sessizlik Cübbesi",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+540 Can, +23 Büyü Savunması"
+ },
+ 'sky-piercer': {
+  'nameTr': "Gökyüzü Delici",
+  'summary': "Düşük canlı rakibi infaz etme",
+  'bonus': "+60 Uyarlanabilir Saldırı, +15 Hareket Hızı"
+ },
+ 'starlium-scythe': {
+  'nameTr': "Starlium Tırpanı",
+  'summary': "Güçlendirilmiş temel saldırılar",
+  'bonus': "+75 Büyü Gücü, +10% Bekleme Süresi Azaltma, +8% Hybrid Can Çalma, +6 Mana Yenilenmesi"
+ },
+ 'steel-legplates': {
+  'nameTr': "Çelik Baldırlık",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+35 Fiziksel Savunma"
+ },
+ 'swift-boots': {
+  'nameTr': "Çevik Çizmeler",
+  'summary': "Saldırı hızı",
+  'bonus': "+40 Hareket Hızı, +15% Saldırı Hızı"
+ },
+ 'swift-crossbow': {
+  'nameTr': "Çevik Arbalet",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+20% Saldırı Hızı"
+ },
+ 'thunder-belt': {
+  'nameTr': "Gök Gürültüsü Kemeri",
+  'summary': "Tanklar için hasar",
+  'bonus': "+600 Can, +15 Fiziksel Savunma, +15 Büyü Savunması, +20 Hareket Hızı"
+ },
+ 'tome-of-evil': {
+  'nameTr': "Kötülük Kitabı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+30 Büyü Gücü, +2 Mana Yenilenmesi, +10% Bekleme Süresi Azaltma"
+ },
+ 'tough-boots': {
+  'nameTr': "Sağlam Çizmeler",
+  'summary': "Kontrol etkisi süresini azaltma",
+  'bonus': "+40 Hareket Hızı, +18 Büyü Savunması"
+ },
+ 'twilight-armor': {
+  'nameTr': "Alacakaranlık Zırhı",
+  'summary': "Yüksek hasara karşı dayanıklılık",
+  'bonus': "+1200 Can, +15 Fiziksel Savunma"
+ },
+ 'valkyrie-s-shield': {
+  'nameTr': "Valkür Kalkanı",
+  'summary': "Ani büyü hasarına direnç",
+  'bonus': "+900 Can, +48 Büyü Savunması, +2 Can Yenilenmesi"
+ },
+ 'vampire-mallet': {
+  'nameTr': "Vampir Tokmağı",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+8 Fiziksel Saldırı, +8% Can Çalma"
+ },
+ 'vitality-crystal': {
+  'nameTr': "Canlılık Kristali",
+  'summary': "Temel özellik ve istatistik sağlayan ekipman.",
+  'bonus': "+230 Can"
+ },
+ 'war-axe': {
+  'nameTr': "Savaş Baltası",
+  'summary': "Sürekli hasar artışı",
+  'bonus': "+35 Fiziksel Saldırı, +400 Can, +10% Bekleme Süresi Azaltma, +8% Hybrid Can Çalma"
+ },
+ 'warrior-boots': {
+  'nameTr': "Savaşçı Çizmeleri",
+  'summary': "Biriken fiziksel savunma",
+  'bonus': "+40 Hareket Hızı, +18 Fiziksel Savunma"
+ },
+ 'wind-of-nature': {
+  'nameTr': "Doğa Rüzgârı",
+  'summary': "Fiziksel hasara geçici bağışıklık",
+  'bonus': "+30 Fiziksel Saldırı, +20% Saldırı Hızı, +10% Can Çalma"
+ },
+ 'windtalker': {
+  'nameTr': "Rüzgâr Konuşanı",
+  'summary': "Alan hasarı",
+  'bonus': "+35% Saldırı Hızı, +20% Kritik Şansı, +20 Hareket Hızı"
+ },
+ 'winter-crown': {
+  'nameTr': "Kış Tacı",
+  'summary': "Geçici hasar bağışıklığı",
+  'bonus': "+45 Uyarlanabilir Saldırı, +400 Can, +5% Bekleme Süresi Azaltma"
+ },
+ 'wishing-lantern': {
+  'nameTr': "Dilek Feneri",
+  'summary': "Yüksek canlı rakiplere karşı",
+  'bonus': "+75 Büyü Gücü, +400 Mana, +10% Bekleme Süresi Azaltma"
+ }
+});
+
+const statTranslations={"Physical Attack":"Fiziksel Saldırı","Magic Power":"Büyü Gücü","Physical Defense":"Fiziksel Savunma","Magic Defense":"Büyü Savunması","HP Regen":"Can Yenilenmesi","HP":"Can","Mana Regen":"Mana Yenilenmesi","Mana":"Mana","Movement Speed":"Hareket Hızı","Attack Speed":"Saldırı Hızı","Crit Chance":"Kritik Şansı","Crit Damage":"Kritik Hasar","Cooldown Reduction":"Bekleme Süresi Azaltma","Physical Penetration":"Fiziksel Delme","Magic Penetration":"Büyü Delmesi","Spell Vamp":"Beceri Can Çalması","Lifesteal":"Can Çalma","Magic Lifesteal":"Büyü Can Çalması","Hybrid Lifesteal":"Hibrit Can Çalması","Adaptive Attack":"Uyarlanabilir Saldırı","Healing Effect":"İyileştirme Etkisi","Slow Reduction":"Yavaşlatma Süresi Azaltma"};
+function trStats(value){if(!value)return value;let s=String(value);for(const [a,b] of Object.entries(statTranslations))s=s.replaceAll(a,b);return s.replace(/(\\d+(?:\\.\\d+)?)% Crit Chance/g,'$1% Kritik Şansı').replace(/(\\d+(?:\\.\\d+)?)% Crit Damage/g,'$1% Kritik Hasar');}
+
+function itemDisplayValue(item,field,fallback){const translated=itemTranslations[item.slug]?.[field];if(translated!==undefined&&translated!==null&&translated!=='')return translated;if(field==='bonus')return trStats(fallback);return fallback;}
 function itemField(item,key){return itemTranslations[item?.slug]?.[key]??item?.[key]}
 function itemText(value){if(value==null)return'';if(typeof value==='string'||typeof value==='number')return String(value);if(Array.isArray(value))return value.map(itemText).filter(Boolean).join(' · ');if(typeof value==='object')return Object.entries(value).map(([k,v])=>k+': '+itemText(v)).join(' · ');return''}
 function itemCategory(x){const v=x.category||x.categories||x.type||'';const values=Array.isArray(v)?v:String(v).split(/[;,|]/);const labels={attack:'Saldırı',magic:'Büyü',defense:'Savunma',movement:'Hareket',jungling:'Orman',roaming:'Dolaşım',physical:'Fiziksel',magical:'Büyü',equipment:'Ekipman',boots:'Çizme'};return [...new Set(values.map(value=>String(value).trim()).filter(Boolean).map(value=>labels[value.toLocaleLowerCase('en-US')]||value))].join(', ')}
 function customItemKey(x){return String(x.slug||x.id||x.name||x.title||'')}
 function getCustomBuild(){try{const value=JSON.parse(localStorage.getItem('dkn-custom-build-v1')||'[]');return Array.isArray(value)?value.slice(0,6):[]}catch(e){return []}}
 function saveCustomBuild(items){try{localStorage.setItem('dkn-custom-build-v1',JSON.stringify(items.slice(0,6)))}catch(e){$('customBuildSummary').textContent='Tarayıcı depolaması kullanılamıyor; seçimler bu oturumda saklanamayabilir.'}}
-function renderCustomBuild(){const selected=getCustomBuild();$('customBuildSlots').innerHTML=Array.from({length:6},(_,i)=>'<label class="item"><b>'+(i+1)+'. eşya yuvası</b><select class="field custom-build-select" data-slot="'+i+'" style="width:100%;margin-top:8px"><option value="">Eşya seç…</option>'+state.items.map(x=>'<option value="'+esc(customItemKey(x))+'" '+(selected[i]===customItemKey(x)?'selected':'')+'>'+esc(x.name||x.title||'İsimsiz eşya')+'</option>').join('')+'</select></label>').join('');renderCustomBuildSummary()}
+function renderCustomBuild(){const selected=getCustomBuild();$('customBuildSlots').innerHTML=Array.from({length:6},(_,i)=>'<label class="item"><b>'+(i+1)+'. eşya yuvası</b><select class="field custom-build-select" data-slot="'+i+'" style="width:100%;margin-top:8px"><option value="">Eşya seç…</option>'+state.items.map(x=>'<option value="'+esc(customItemKey(x))+'" '+(selected[i]===customItemKey(x)?'selected':'')+'>'+esc(itemTranslations[x.slug]?.nameTr||x.name||x.title||'İsimsiz eşya')+'</option>').join('')+'</select></label>').join('');renderCustomBuildSummary()}
 function renderCustomBuildSummary(){const selected=getCustomBuild();const chosen=selected.map(key=>state.items.find(x=>customItemKey(x)===key)).filter(Boolean);$('customBuildSummary').innerHTML='<b>'+chosen.length+'/6 eşya seçildi</b>'+(chosen.length?'<div class="tags">'+chosen.map((x,i)=>'<span class="tag">'+(i+1)+'. '+esc(x.name||x.title)+'</span>').join('')+'</div>':'<p>Henüz eşya seçilmedi.</p>')+'<p class="small muted">Bu dizilim kişisel taslaktır; galibiyet oranı veya istatistiksel öneri iddiası taşımaz.</p>'}
 $('customBuildSlots').addEventListener('change',e=>{const select=e.target.closest('.custom-build-select');if(!select)return;const selected=getCustomBuild();const slot=Number(select.dataset.slot);if(select.value&&selected.some((value,index)=>index!==slot&&value===select.value)){select.value=selected[slot]||'';return}selected[slot]=select.value;saveCustomBuild(selected);renderCustomBuildSummary()});
 $('clearCustomBuild').addEventListener('click',()=>{saveCustomBuild([]);renderCustomBuild()});
@@ -222,7 +735,7 @@ const termGlossary=[
 ];
 function renderTermGlossary(){const q=normalizeSearch($('termSearch').value);const rows=termGlossary.filter(x=>normalizeSearch(x.join(' ')).includes(q));$('termGlossaryList').innerHTML=rows.map(x=>'<article class="item"><b>'+esc(x[1])+'</b><div class="tags"><span class="tag">'+esc(x[0])+'</span></div><p>'+esc(x[2])+'</p></article>').join('')||'<div class="empty">Terim bulunamadı.</div>'}
 $('termSearch').addEventListener('input',renderTermGlossary);
-function renderItems(){const q=normalizeSearch($('itemSearch').value),cat=normalizeSearch($('itemCategory').value);const list=state.items.filter(x=>{const hay=normalizeSearch([x.name,x.title,itemField(x,'summary'),itemField(x,'bonus'),itemField(x,'unique'),itemField(x,'stats'),itemField(x,'passive'),itemField(x,'effect'),itemField(x,'active'),x.recipe,x.recipes,x.bestFor].map(itemText).join(' '));const categories=normalizeSearch(itemCategory(x));return hay.includes(q)&&(!cat||categories.includes(cat))});$('itemInfo').textContent=list.length+' eşya';$('itemGrid').innerHTML=list.map(x=>{const stats=itemText(itemDisplayValue(x,'bonus',itemField(x,'bonus')||itemField(x,'stats'))),unique=itemText(itemDisplayValue(x,'unique',itemField(x,'unique'))),summary=itemText(itemDisplayValue(x,'summary',itemField(x,'summary'))),passive=itemText(itemDisplayValue(x,'passive',itemField(x,'passive')||itemField(x,'effect')||x.description)),active=itemText(itemDisplayValue(x,'active',itemField(x,'active'))),price=itemText(x.price),recipe=itemText(x.recipe||x.recipes||x.components||x.builds_from),bestFor=itemText(x.bestFor),icon=assetUrl(x.image||x.icon||x.images?.icon);return '<article class="item">'+(icon?'<img class="itemIcon" src="'+esc(icon)+'" alt="" loading="lazy">':'')+'<b>'+esc(x.name||x.title||'İsimsiz eşya')+'</b><div class="tags"><span class="tag">'+esc(itemCategory(x)||'Kategori yok')+'</span>'+(price?'<span class="tag">'+esc(price)+' altın</span>':'')+(itemTranslations[x.slug]?'<span class="tag">Kısmi Türkçe editoryal</span>':'')+'</div>'+(summary?'<p>'+esc(summary)+'</p>':'')+(stats?'<p><b>Özellikler:</b> '+esc(stats)+'</p>':'')+(unique?'<p><b>Özel etki:</b> '+esc(unique)+'</p>':'')+(passive?'<p><b>Pasif:</b> '+esc(passive)+'</p>':'')+(active?'<p><b>Aktif:</b> '+esc(active)+'</p>':'')+(recipe?'<p><b>Tarif:</b> '+esc(recipe)+'</p>':'')+(bestFor?'<p><b>Kullanım:</b> '+esc(bestFor)+'</p>':'')+(!summary&&!stats&&!unique&&!passive&&!active&&!recipe&&!bestFor?'<p>Açıklama kaynağında belirtilmemiş.</p>':'')+'<button class="secondary" data-item-detail="'+esc(customItemKey(x))+'" style="margin-top:10px">Tüm ayrıntılar</button></article>'}).join('')||'<div class="empty">Eşya bulunamadı.</div>'}
+function renderItems(){const q=normalizeSearch($('itemSearch').value),cat=normalizeSearch($('itemCategory').value);const list=state.items.filter(x=>{const hay=normalizeSearch([itemTranslations[x.slug]?.nameTr,x.name,x.title,itemField(x,'summary'),itemField(x,'bonus'),itemField(x,'unique'),itemField(x,'stats'),itemField(x,'passive'),itemField(x,'effect'),itemField(x,'active'),x.recipe,x.recipes,x.bestFor].map(itemText).join(' '));const categories=normalizeSearch(itemCategory(x));return hay.includes(q)&&(!cat||categories.includes(cat))});$('itemInfo').textContent=list.length+' eşya';$('itemGrid').innerHTML=list.map(x=>{const stats=itemText(itemDisplayValue(x,'bonus',itemField(x,'bonus')||itemField(x,'stats'))),unique=itemText(itemDisplayValue(x,'unique',itemField(x,'unique'))),summary=itemText(itemDisplayValue(x,'summary',itemField(x,'summary'))),passive=itemText(itemDisplayValue(x,'passive',itemField(x,'passive')||itemField(x,'effect')||x.description)),active=itemText(itemDisplayValue(x,'active',itemField(x,'active'))),price=itemText(x.price),recipe=itemText(x.recipe||x.recipes||x.components||x.builds_from),bestFor=itemText(x.bestFor),icon=assetUrl(x.image||x.icon||x.images?.icon);return '<article class="item">'+(icon?'<img class="itemIcon" src="'+esc(icon)+'" alt="" loading="lazy">':'')+'<b>'+esc(x.name||x.title||'İsimsiz eşya')+'</b><div class="tags"><span class="tag">'+esc(itemCategory(x)||'Kategori yok')+'</span>'+(price?'<span class="tag">'+esc(price)+' altın</span>':'')+(itemTranslations[x.slug]?'<span class="tag">Kısmi Türkçe editoryal</span>':'')+'</div>'+(summary?'<p>'+esc(summary)+'</p>':'')+(stats?'<p><b>Özellikler:</b> '+esc(stats)+'</p>':'')+(unique?'<p><b>Özel etki:</b> '+esc(unique)+'</p>':'')+(passive?'<p><b>Pasif:</b> '+esc(passive)+'</p>':'')+(active?'<p><b>Aktif:</b> '+esc(active)+'</p>':'')+(recipe?'<p><b>Tarif:</b> '+esc(recipe)+'</p>':'')+(bestFor?'<p><b>Kullanım:</b> '+esc(bestFor)+'</p>':'')+(!summary&&!stats&&!unique&&!passive&&!active&&!recipe&&!bestFor?'<p>Açıklama kaynağında belirtilmemiş.</p>':'')+'<button class="secondary" data-item-detail="'+esc(customItemKey(x))+'" style="margin-top:10px">Tüm ayrıntılar</button></article>'}).join('')||'<div class="empty">Eşya bulunamadı.</div>'}
 function patchVersion(p){return String(p.version||p.name||p.slug||p.id||p.patch||'')}
 function renderPatches(){const list=state.patches.slice(0,12);$('patchList').innerHTML=list.map(p=>{const v=patchVersion(p);return '<div class="result"><div class="row" style="justify-content:space-between"><div><h4>Yama '+esc(v||'Kayıt')+'</h4><span class="small muted">'+esc(p.date||p.release_date||p.releaseDate||'Tarih belirtilmemiş')+'</span></div><button class="secondary" data-patch="'+esc(v)+'" '+(!v?'disabled':'')+'>Değişiklikleri gör</button></div><p class="small muted">'+esc(p.summary||p.description||p.title||'Yeni kahramanlar ve denge değişiklikleri için yama ayrıntısını aç.')+'</p></div>'}).join('')||'<div class="empty">Yama verisi bulunamadı.</div>'}
 const patchLabels={notes:'Yama notları',patchNotes:'Yama notları',patch_notes:'Yama notları',newHeroes:'Yeni kahramanlar',new_heroes:'Yeni kahramanlar',heroes:'Kahramanlar',heroChanges:'Kahraman değişiklikleri',hero_changes:'Kahraman değişiklikleri',adjustments:'Denge değişiklikleri',changes:'Değişiklikler',balanceChanges:'Denge değişiklikleri',balance_changes:'Denge değişiklikleri',buffs:'Güçlendirmeler',nerfs:'Zayıflatmalar',nerf:'Zayıflatma',buff:'Güçlendirme',fixes:'Hata düzeltmeleri',bugFixes:'Hata düzeltmeleri',bug_fixes:'Hata düzeltmeleri',events:'Etkinlikler',items:'Eşyalar',equipment:'Ekipman',emblems:'Amblemler',spells:'Savaş büyüleri',battleSpells:'Savaş büyüleri',battle_spells:'Savaş büyüleri',version:'Sürüm',patch:'Yama',date:'Tarih',releaseDate:'Yayın tarihi',release_date:'Yayın tarihi',publishedAt:'Yayın tarihi',published_at:'Yayın tarihi',summary:'Özet',description:'Açıklama',details:'Ayrıntılar',content:'İçerik',title:'Başlık',name:'Ad',hero:'Kahraman',heroName:'Kahraman',hero_name:'Kahraman',role:'Rol',type:'Tür',category:'Kategori',old:'Önceki değer',new:'Yeni değer',before:'Önce',after:'Sonra',previous:'Önceki',current:'Güncel',value:'Değer',effect:'Etki',skill:'Yetenek',skills:'Yetenekler',attribute:'Özellik',attributes:'Özellikler',stat:'İstatistik',stats:'İstatistikler',cooldown:'Bekleme süresi',damage:'Hasar',mana:'Mana',hp:'Can',attack:'Saldırı',defense:'Savunma',source:'Kaynak'};
