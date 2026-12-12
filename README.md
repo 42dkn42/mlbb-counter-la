@@ -2,27 +2,46 @@
 
 Türkçe, mobil öncelikli Mobile Legends: Bang Bang draft ve karşı seçim aracı.
 
-## Çalıştırma
-GitHub Pages etkinleştirildiğinde `main` dalına alınan sürüm doğrudan statik site olarak yayınlanabilir. Yerel geliştirme için klasörü bir statik HTTP sunucusuyla açın; `file://` üzerinden açıldığında API ve Service Worker kısıtları oluşabilir.
-
-## Özellikler
-- MLBBDex API üzerinden kahraman, eşya ve yama kataloğu
+## Şu anki özellikler
+- MLBBDex Public API üzerinden güncel kahraman kataloğu
 - Rol ve koridor filtreleri
 - Beş rakibe kadar draft seçimi
-- API'nin sağladığı ölçülmüş eşleşme verilerinden karşı seçim sıralaması
-- Mobil uyumlu arayüz ve PWA uygulama kabuğu
+- Rütbe seçilebilir, ölçülmüş karşılaşma verisinden karşı seçim önerileri
+- Kahraman + koridor + rütbe bazlı oynanmış build kayıtları
+- Meta sıralaması: kazanma, yasaklama ve seçilme oranları; düşük örneklem uyarısı
+- Eşya kataloğu ve yama listesi
+- Mobil uyumlu arayüz, PWA manifesti ve çevrimdışı uygulama kabuğu
 
-## Veri kaynağı ve atıf
-Katalog, karşılaşma ve yama verileri [MLBBDex Public API](https://mlbbdex.com/en/api-doc) üzerinden alınır. API dokümantasyonuna göre wiki kaynaklı metinler CC BY-SA kapsamındadır; kaynak atfı gereklidir. Oyun adları, görselleri ve markaları MOONTON ve ilgili hak sahiplerine aittir. Bu proje bağımsız bir hayran aracıdır; MOONTON ile bağlantılı veya onaylı değildir.
+## Veri kaynağı
+[MLBBDex Public API](https://mlbbdex.com/en/api-doc) — anahtarsız JSON API. Kaynağın dokümante ettiği uç noktalar:
+- `/api/v1/heroes`
+- `/api/v1/heroes/{slug}/counters`
+- `/api/v1/heroes/{slug}/builds`
+- `/api/v1/items`
+- `/api/v1/patches`
+- `/api/v1/rankings`
 
-## Veri dürüstlüğü
-- API verileri canlı Moonton resmi API'si değildir; topluluk tarafından derlenir ve haftalık eşitlenir.
-- Karşılaşma verisi bulunmayan kahramanlar için sahte skor üretilmez.
-- İstatistiksel ölçümler garanti veya kişisel performans tahmini değildir.
-- Kullanıcı hesabı, maç geçmişi ve gerçek zamanlı oyun verisi toplanmaz.
+Katalog ve ölçüm verileri topluluk kaynaklarından derlenir; Moonton'un resmi API'si değildir. MLBBDex, Moonton'un resmi API yayımlamadığını açıkça belirtir. İstatistikler rütbeye göre ölçülür; düşük örneklemli kayıtlar ayrıca işaretlenir.
+
+## Atıf ve lisans
+API yanıtlarında yer alan kaynak atıfları korunmalıdır. Wiki kaynaklı olgusal veriler CC BY-SA lisansındadır ve yeniden kullanımda kaynak gösterilmelidir. MLBBDex tarafından yazılmış analiz/build/counter yorumları kendi MIT lisansına tabidir. Moonton oyun varlıkları, kahraman isimleri ve görseller ilgili hak sahiplerine aittir. Bu proje bağımsız bir hayran aracıdır; MOONTON ile bağlantılı veya onaylı değildir.
+
+## Veri dürüstlüğü ve sınırlar
+- Karşı seçimler API'deki `weak` listelerinden, seçilen rütbe için gelen negatif avantaj değerinin pozitif karşılığıyla puanlanır.
+- Eşleşme kaydı olmayan kahramanlara uydurma skor verilmez.
+- Build verileri kaynağın verdiği gerçek oynanmış çekirdek eşya dizilimleridir. API üç veya dört eşya sunuyorsa eksik yuvalar varsayımla doldurulmaz.
+- Kazanma/yasaklama/seçilme oranları kaynak ölçüm zamanıyla birlikte sunulur; düşük örneklem uyarısı korunur.
+- API verisi gerçek zamanlı maç verisi değildir; senkronizasyon sıklığı kaynak tarafından belirlenir.
+- Kullanıcı hesabı, maç geçmişi veya oyuncu kimlik bilgileri toplanmaz.
 
 ## PWA
-`manifest.webmanifest` ve `sw.js` temel uygulama kabuğunu sağlar. iPhone'da Safari üzerinden siteyi açıp Paylaş > Ana Ekrana Ekle yolunu kullanın. İlk yükleme için internet gerekir; API verileri çevrimiçi alınır.
+`manifest.webmanifest` ve `sw.js` temel uygulama kabuğunu sağlar. iPhone Safari'de siteyi açıp Paylaş > Ana Ekrana Ekle yolunu kullanın. İlk yükleme ve API verileri için internet gerekir.
 
-## Geliştirme notu
-Bu ilk sıfırdan kurulum sürümüdür. API yanıt şeması, farklı cihazlarda CORS ve gerçek eşleşme alanları ayrıca test edilmelidir. 6 eşyalı, kahramana/koridora özel build görünümü ve otomatik yama bildirimleri sonraki geliştirme aşamasıdır.
+## Geliştirme / test
+Bu proje statik HTML/CSS/JS olarak çalışır; paket kurulumuna ihtiyaç duymaz. GitHub Pages veya başka bir HTTPS statik barındırma üzerinden yayınlanabilir. Tarayıcı CORS ve mobil Safari testleri yapılmadan üretim kararlılığı varsayılmamalıdır.
+
+## Henüz yapılacaklar
+- Uygulama içi Türkçe terim sözlüğü ve eşya açıklamalarının yerelleştirilmesi
+- Takım arkadaşları seçimi ve rol/hasar türü kompozisyon analizi (istatistiksel veri olmayan yorumlar editoryal olarak etiketlenecek)
+- Yama detaylarının kahraman değişiklikleriyle gösterilmesi
+- Uçtan uca iPhone Safari testi ve erişilebilirlik iyileştirmeleri
