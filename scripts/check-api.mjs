@@ -21,6 +21,8 @@ for (const [name, rows] of [['heroes',heroes],['items',items],['patches',patches
 console.log('Kaynak: '+(itemsPayload.source?.name||'yanıtta belirtilmemiş'));
 console.log('Ölçüm zamanı: '+(rankingsPayload.data?.measuredAt||'API yanıtında belirtilmemiş'));
 console.log('İlk eşya alanları: '+Object.keys(items[0]||{}).join(', '));
+console.log('Örnek eşya: '+JSON.stringify(items[0]||{}).slice(0,700));
+console.log('Athena eşya adları: '+items.filter(x=>/athena/i.test(String(x.name||x.title||''))).map(x=>x.name||x.title).join(' | '));
 const wanted = ['Dominance Ice','Sea Halberd','Necklace of Durance','Blade Armor','Wind of Nature','Antique Cuirass','Athena\'s Shield','Radiant Armor','Tough Boots','Rose Gold Meteor','Malefic Roar','Divine Glaive'];
 for (const name of wanted) {
   const match = items.find(x => String(x.name||x.title||'').toLowerCase() === name.toLowerCase());
