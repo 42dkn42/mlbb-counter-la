@@ -12,6 +12,7 @@ Türkçe, mobil öncelikli Mobile Legends: Bang Bang draft ve karşı seçim ara
 - Meta sıralaması: kazanma, yasaklama ve seçilme oranları; düşük örneklem uyarısı
 - Türkçe eşya kataloğu: bonuslar, özel etkiler, pasif/aktif açıklamalar, tarifler, görseller ve kategori alanları (API yanıtında mevcutsa)
 - Ayrıntılı eşya penceresi ve aramalı Türkçe oyun terimleri sözlüğü
+- 14 temel karşı eşya için editoryal Türkçe özet/etki açıklamaları; çevrilmemiş kaynak alanları özgün dilinde kalır
 - Tarayıcıda saklanan 6 yuvalı kişisel eşya dizilim oluşturucu; ölçülmüş build verisinden ayrı etiketlenir
 - Rakip kahramanların yetenek metinlerinden anahtar kelime çıkaran editoryal eşya karşılıkları (ölçülmüş maç istatistiği değildir)
 - Yama listesi ve seçilen sürüm için ayrıntılı notlar, yeni kahramanlar ve denge değişiklikleri (API yanıtında mevcutsa)
@@ -49,6 +50,6 @@ API yanıtlarında yer alan kaynak atıfları korunmalıdır. Wiki kaynaklı olg
 Bu proje statik HTML/CSS/JS olarak çalışır; paket kurulumuna ihtiyaç duymaz. GitHub Pages veya başka bir HTTPS statik barındırma üzerinden yayınlanabilir. Tarayıcı CORS ve mobil Safari testleri yapılmadan üretim kararlılığı varsayılmamalıdır.
 
 ## Henüz yapılacaklar
-- Kaynak eşya ve yetenek açıklamalarının kontrollü Türkçe yerelleştirilmesi
+- Kalan eşya ve yetenek açıklamalarının kontrollü Türkçe yerelleştirilmesi
 - Yama değişikliklerinin otomatik Türkçe yerelleştirilmesi
 - Uçtan uca iPhone Safari testi ve erişilebilirlik iyileştirmeleri
