@@ -27,6 +27,8 @@ Türkçe, mobil öncelikli Mobile Legends: Bang Bang draft ve karşı seçim ara
 - `/api/v1/heroes/{slug}/counters`
 - `/api/v1/heroes/{slug}/builds`
 - `/api/v1/items`
+- `/api/v1/emblems`
+- `/api/v1/spells`
 - `/api/v1/patches`
 - `/api/v1/rankings`
 
