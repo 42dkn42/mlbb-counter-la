@@ -53,8 +53,7 @@ API yanıtlarında yer alan kaynak atıfları korunmalıdır. Wiki kaynaklı olg
 ## Geliştirme / test
 Bu proje statik HTML/CSS/JS olarak çalışır; paket kurulumuna ihtiyaç duymaz. GitHub Pages veya başka bir HTTPS statik barındırma üzerinden yayınlanabilir. Tarayıcı CORS ve mobil Safari testleri yapılmadan üretim kararlılığı varsayılmamalıdır.
 
-## Henüz yapılacaklar
-- Kalan eşya ve yetenek açıklamalarının kontrollü Türkçe yerelleştirilmesi
-- Yama değişikliklerinin otomatik Türkçe yerelleştirilmesi
-- HTTPS barındırma kurulumu ve gerçek iPhone Safari uçtan uca testi
-- Kalan eşya ve yama açıklamaları için kaynakla doğrulanmış Türkçe yerelleştirme
+## Yayına hazırlıkta kalan işler
+- Kalan eşya ve yama açıklamalarının kaynakla karşılaştırılarak kontrollü Türkçe yerelleştirilmesi
+- HTTPS barındırma kurulumu
+- Gerçek iPhone Safari üzerinde uçtan uca test ve cihaz uyumluluğu doğrulaması
