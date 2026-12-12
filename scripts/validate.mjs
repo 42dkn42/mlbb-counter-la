@@ -33,7 +33,7 @@ assert.ok(sw.includes("dkn-mlbb-shell-v31"), 'PWA önbellek sürümü beklenen s
 assert.ok(source.includes('Kısmi Türkçe editoryal'), 'Eşya çevirilerinin kapsamı açıkça belirtilmeli.');
 assert.ok(source.includes('patchNotes') && source.includes('balance_changes'), 'Yama alanları için Türkçe etiketler genişletilmeli.');
 assert.ok(source.includes("'created_at','updated_at'"), 'Yama ayrıntılarında teknik metadata gizlenmeli.');
-const translationsMatch = source.match(/const itemTranslations=(\\{[\\s\\S]*?\\n\\};)/);
+const translationsMatch = source.match(/const itemTranslations=(\{[\s\S]*?\n\};)/);
 assert.ok(translationsMatch, 'Karşı eşya Türkçe çeviri sözlüğü bulunmalı.');
 const translations = new Function('return '+translationsMatch[1])();
 assert.equal(Object.keys(translations).length, 14, '14 karşı eşya çeviri kaydı korunmalı.');
