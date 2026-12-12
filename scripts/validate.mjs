@@ -14,6 +14,8 @@ new Function(source);
 const ids = html.split('id="').slice(1).map(part => part.split('"', 1)[0]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 assert.deepEqual([...new Set(duplicates)], [], 'HTML id değerleri benzersiz olmalı.');
+assert.ok(html.includes('profileNavBtn') && html.includes('profile-builds') && html.includes('profile-skills') && html.includes('profile-counters'), 'Kahraman detayında dizilim, yetenek ve karşı eşya sekmeleri bulunmalı.');
+assert.ok(html.includes("/heroes/'+encodeURIComponent(id)+'/builds") && html.includes('profileCounterResults'), 'Kahraman detayında gerçek dizilim ve karşı eşya alanları bulunmalı.');
 
 for (const required of ['heroGrid','enemySlots','allySlots','itemCounterResults','patchDetailOverlay','profileOverlay','rankingList']) {
   assert.ok(html.includes('id="'+required+'"'), 'Eksik arayüz öğesi: '+required);
