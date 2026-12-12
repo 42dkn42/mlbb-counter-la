@@ -12,9 +12,9 @@ const [heroesPayload, itemsPayload, patchesPayload, rankingsPayload, emblemsPayl
   get('heroes'), get('items?locale=en'), get('patches'), get('rankings'), get('emblems?locale=en'), get('spells?locale=en')
 ]);
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const translationMatch = html.match(/const itemTranslations=(\{[\s\S]*?\n\};)/);
+const translationMatch = html.match(/const itemTranslations=(\{[\s\S]*?\n\};)/);\nconst extensionMatch = html.match(/Object.assign\(itemTranslations,(\{[\s\S]*?\})\);/);
 if (!translationMatch) throw new Error('Türkçe eşya çeviri sözlüğü bulunamadı');
-const translations = new Function('return '+translationMatch[1])();
+const translations = Object.assign(new Function('return '+translationMatch[1])(), extensionMatch ? new Function('return '+extensionMatch[1])() : {});
 const heroes = heroesPayload.data || [];
 const items = itemsPayload.data || [];
 const patches = patchesPayload.data || [];
@@ -26,8 +26,7 @@ for (const [name, rows] of [['heroes',heroes],['items',items],['patches',patches
 console.log('Kaynak: '+(itemsPayload.source?.name||'yanıtta belirtilmemiş'));
 console.log('Ölçüm zamanı: '+(rankingsPayload.data?.measuredAt||'API yanıtında belirtilmemiş'));
 console.log('İlk eşya alanları: '+Object.keys(items[0]||{}).join(', '));
-console.log('Tam eşya kataloğu (yerelleştirme denetimi):');
-for (const item of items) console.log(JSON.stringify({slug:item.slug,name:item.name,category:item.category,summary:item.summary,bonus:item.bonus,unique:item.unique,passive:item.passive,active:item.active}));
+console.log('Eşya yerelleştirme kapsamı: '+Object.keys(translations).length+' kayıt');
 console.log('Örnek eşya: '+JSON.stringify(items[0]||{}).slice(0,700));
 console.log('Athena eşya adları: '+items.filter(x=>/athena/i.test(String(x.name||x.title||''))).map(x=>x.name||x.title).join(' | '));
 console.log('Savunma eşyaları: '+items.filter(x=>String(x.category||'').toLowerCase()==='defense').map(x=>x.name).join(' | '));
@@ -44,7 +43,7 @@ const itemSlugs = new Set(items.map(item => item.slug));
 const unknownTranslations = Object.keys(translations).filter(slug => !itemSlugs.has(slug));
 if (unknownTranslations.length) throw new Error('Türkçe çeviri sözlüğünde API kataloğunda bulunmayan eşya slugları: '+unknownTranslations.join(', '));
 for (const [slug, fields] of Object.entries(translations)) {
-  if (!fields.summary || !(fields.bonus || fields.passive || fields.active)) throw new Error(slug+' çeviri kaydı eksik alan içeriyor');
+  if (!fields.nameTr || !fields.summary) throw new Error(slug+' çeviri kaydı eksik alan içeriyor');
 }
 console.log('API kataloğuyla eşleşen Türkçe editoryal çeviri: '+Object.keys(translations).length+'/'+items.length+' eşya');
 const heroSlug = heroes[0]?.slug || 'argus';
