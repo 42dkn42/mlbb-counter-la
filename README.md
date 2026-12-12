@@ -14,10 +14,10 @@ Türkçe, mobil öncelikli Mobile Legends: Bang Bang draft ve karşı seçim ara
 - Ayrıntılı eşya penceresi ve aramalı 60 terimlik Türkçe oyun sözlüğü
 - Kahraman yetenek açıklamalarında kaynak metni koruyan Türkçe terim eşleştirmeleri
 - API uç noktaları bağımsız yüklenir; bir veri servisi geçici olarak hata verse bile diğer başarılı modüller kullanılabilir
-- 14 temel karşı eşya için editoryal Türkçe özet/etki açıklamaları; çevrilmemiş kaynak alanları özgün dilinde kalır
+- 14 temel karşı eşya için editoryal Türkçe özet/etki açıklamaları; kart ve ayrıntı ekranı çevirinin kısmi olduğunu belirtir, çevrilmemiş kaynak alanları özgün dilinde kalır
 - Tarayıcıda saklanan 6 yuvalı kişisel eşya dizilim oluşturucu; ölçülmüş build verisinden ayrı etiketlenir
 - Rakip kahramanların yetenek metinlerinden anahtar kelime çıkaran editoryal eşya karşılıkları (ölçülmüş maç istatistiği değildir)
-- Yama listesi ve seçilen sürüm için ayrıntılı notlar, yeni kahramanlar ve denge değişiklikleri (API yanıtında mevcutsa)
+- Yama listesi ve seçilen sürüm için ayrıntılı notlar; yaygın yama alanları Türkçe etiketlenir, teknik metadata gizlenir, açıklama metinleri kaynak dilinde korunur (API yanıtında mevcutsa)
 - GitHub Actions ile JavaScript/HTML statik doğrulaması
 - Her push'ta MLBBDex kahraman, eşya, yama, meta, amblem ve savaş büyüsü API kontrolleri; varsayılan dala alındığında aylık zamanlanmış kontrol
 - Takımını 5 kahramana kadar kurma ve rol/koridor dağılımı için editoryal kompozisyon kontrolü (istatistiksel sinerji değildir)
@@ -54,6 +54,6 @@ API yanıtlarında yer alan kaynak atıfları korunmalıdır. Wiki kaynaklı olg
 Bu proje statik HTML/CSS/JS olarak çalışır; paket kurulumuna ihtiyaç duymaz. GitHub Pages veya başka bir HTTPS statik barındırma üzerinden yayınlanabilir. Tarayıcı CORS ve mobil Safari testleri yapılmadan üretim kararlılığı varsayılmamalıdır.
 
 ## Yayına hazırlıkta kalan işler
-- Kalan eşya ve yama açıklamalarının kaynakla karşılaştırılarak kontrollü Türkçe yerelleştirilmesi
+- Kalan eşya açıklamalarının kaynakla karşılaştırılarak kontrollü Türkçe yerelleştirilmesi; yama açıklamalarının kaynak metni korunur ve alan başlıkları Türkçeleştirilir
 - HTTPS barındırma kurulumu
 - Gerçek iPhone Safari üzerinde uçtan uca test ve cihaz uyumluluğu doğrulaması
