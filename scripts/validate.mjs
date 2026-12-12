@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const openTag = '<script>';
 const closeTag = '</script>';
 const start = html.indexOf(openTag);
@@ -19,4 +20,11 @@ for (const required of ['heroGrid','enemySlots','allySlots','itemCounterResults'
 }
 assert.equal((source.match(/const counterRules=/g) || []).length, 1, 'Eşya karşılık kuralı tek kez tanımlanmalı.');
 assert.equal((source.match(/async function loadItemCounters/g) || []).length, 1, 'Eşya hesaplayıcısı tek kez tanımlanmalı.');
-console.log('DKN doğrulama başarılı: JavaScript sözdizimi, benzersiz HTML kimlikleri ve temel modüller.');
+const glossaryMatch = source.match(/const termGlossary=(\[[\s\S]*?\n\];)/);
+assert.ok(glossaryMatch, 'Türkçe terim sözlüğü bulunamadı.');
+const glossary = new Function('return '+glossaryMatch[1])();
+assert.ok(glossary.length >= 60, 'Türkçe oyun sözlüğü en az 60 terim içermeli.');
+assert.ok(source.includes('Promise.allSettled'), 'API uç noktaları birbirinden bağımsız yüklenmeli.');
+assert.equal((source.match(/\$\('refreshItemCounters'\)\.addEventListener\('click',loadItemCounters\);/g)||[]).length,1,'Eşya yenileme düğmesine tek olay dinleyicisi bağlanmalı.');
+assert.ok(sw.includes("dkn-mlbb-shell-v27"), 'PWA önbellek sürümü beklenen sürümde olmalı.');
+console.log('DKN doğrulama başarılı: JavaScript, benzersiz kimlikler, 60+ terim, kısmi API yükleme, olay dinleyicileri ve PWA sürümü.');
