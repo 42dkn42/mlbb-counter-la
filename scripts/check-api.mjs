@@ -1,7 +1,10 @@
 const base = 'https://mlbbdex.com/api/v1';
 const endpoints = ['heroes','items?locale=en','patches','rankings'];
 for (const endpoint of endpoints) {
-  const response = await fetch(base+'/'+endpoint, {headers:{accept:'application/json'}});
+  const response = await fetch(base+'/'+endpoint, {
+    headers: { accept: 'application/json' },
+    signal: AbortSignal.timeout(20000)
+  });
   if (!response.ok) throw new Error(endpoint+' HTTP '+response.status);
   const payload = await response.json();
   const data = payload?.data;
