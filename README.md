@@ -4,7 +4,7 @@ Türkçe, mobil öncelikli Mobile Legends: Bang Bang draft ve karşı seçim ara
 
 ## Şu anki özellikler
 - MLBBDex Public API üzerinden güncel kahraman kataloğu
-- Rol ve koridor filtreleri
+- Rol ve koridor filtreleri; kahraman, draft, takım, eşya ve sözlük aramalarında Türkçe karakter/aksan duyarsız eşleştirme
 - Kahraman detay penceresi: temel özellikler, yetenekler, güçlü/zayıf yönler ve kostümler (kaynakta mevcutsa)
 - Beş rakibe kadar draft seçimi
 - Rütbe seçilebilir, ölçülmüş karşılaşma verisinden karşı seçim önerileri
