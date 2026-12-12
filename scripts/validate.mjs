@@ -53,11 +53,11 @@ for (const [slug, fields] of Object.entries(extendedTranslations)) translations[
 assert.equal(Object.keys(translations).length, 102, '102 eşyanın tamamında Türkçe ad ve özet bulunmalı.');
 for (const [slug, fields] of Object.entries(translations)) {
   assert.ok(fields.summary && fields.nameTr, slug+' için Türkçe ad ve özet bulunmalı.');
-  assert.ok(fields.nameTr, slug+' için Türkçe eşya adı bulunmalı.');
 }
 assert.ok(source.includes("labels[value.toLocaleLowerCase('en-US')]"), 'Eşya kategorileri büyük/küçük harften bağımsız Türkçeleştirilmeli.');
 assert.ok(source.includes('itemTranslations[item.slug]?') && source.includes('Kısmi Türkçe editoryal'), 'Eşya ayrıntısında kısmi çeviri etiketi gösterilmeli.');
 assert.ok(source.includes('function itemDisplayValue(item,field,fallback)') && source.includes('function trStats(value)'), 'Türkçe eşya alanları için güvenli kaynak yedeklemeli çeviri yardımcısı bulunmalı.');
+assert.ok(source.includes("esc(itemTranslations[x.slug]?.nameTr||x.name") && source.includes("textContent=itemTranslations[item.slug]?.nameTr||item.name"), 'Türkçe eşya adları hem katalogda hem ayrıntı penceresinde gösterilmeli.');
 assert.ok(source.includes("itemDisplayValue(x,'summary'") && source.includes("itemDisplayValue(x,'passive'") && source.includes("itemDisplayValue(item,'bonus'"), 'Eşya kartları ve ayrıntıları mevcut Türkçe çevirileri gerçekten göstermeli.');
 assert.ok(source.includes('Toplam Fiziksel Savunmanın %2’si') && source.includes('kahraman seviyen × 120'), 'Blade Armor ve Rose Gold Meteor formülleri kaynakla uyumlu olmalı.');
 assert.ok(source.includes('5 + kahraman seviyen başına 1 Büyü Savunması'), 'Radiant Armor seviye katsayısını göstermeli.');
