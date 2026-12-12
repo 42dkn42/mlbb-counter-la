@@ -143,7 +143,7 @@ async function openHeroProfile(id, navigation='root'){
  }catch(e){$('profileBody').innerHTML='<div class="empty">Profil alınamadı: '+esc(e.message)+'</div>'}
 }
 $('profileBack').addEventListener('click',()=>{const previous=state.profileStack.pop();if(previous)openHeroProfile(previous,'restore');$('profileBack').hidden=!state.profileStack.length});
-$('profileMatchupResults').addEventListener('click',e=>{const card=e.target.closest('[data-matchup-hero]');if(card)openHeroProfile(card.dataset.matchupHero,'matchup')});
+$('profileBody').addEventListener('click',e=>{const card=e.target.closest('[data-matchup-hero]');if(card)openHeroProfile(card.dataset.matchupHero,'matchup')});
 $('profileClose').addEventListener('click',()=>$('profileOverlay').classList.remove('open'));
 $('profileOverlay').addEventListener('click',e=>{if(e.target===$('profileOverlay'))$('profileOverlay').classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){['profileOverlay','patchDetailOverlay','itemDetailOverlay'].forEach(id=>$(id)?.classList.remove('open'))}});
