@@ -17,6 +17,14 @@
 .profileOverlay.open{display:flex}.profileModal{width:min(760px,100%);max-height:88vh;overflow:auto;background:#101b2d;border:1px solid #38516e;border-radius:22px;padding:20px;box-shadow:0 25px 90px #000a}
 .profileTop{display:flex;gap:15px;align-items:center}.profilePortrait{width:86px;height:86px;object-fit:cover;border-radius:18px;background:#253954}.profileModal h2{margin:0 0 5px;font-size:22px}.profileClose{margin-left:auto;align-self:flex-start;border:1px solid var(--line);background:#1b2b42;color:white;border-radius:10px;padding:8px 12px}.profileSection{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.profileSection h3{font-size:14px;margin:0 0 9px}.skill{padding:11px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#0d1728}.skill b{font-size:13px}.skill p{font-size:12px;line-height:1.55;color:var(--muted);white-space:pre-line;margin:6px 0 0}.profileStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.profileStats div{background:#1a2940;border-radius:10px;padding:10px}.profileStats b{display:block;font-size:17px}.profileStats span{font-size:10px;color:var(--muted)}
 @media(min-width:700px){.profileOverlay{align-items:center}.profileModal{max-height:85vh}}
+
+.profileNav{display:flex;gap:7px;position:sticky;top:-20px;z-index:2;background:#101b2d;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:4px}
+.profileNavBtn{flex:1;min-width:0;border:1px solid var(--line);background:#17243a;color:var(--muted);border-radius:11px;padding:12px 8px;font-weight:750;font-size:13px}
+.profileNavBtn.active{background:#203d50;border-color:var(--cyan);color:#e8fbff}
+.profilePane{min-height:120px}.profilePane.hidden{display:none!important}
+.profileBuildItems{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+@media(max-width:520px){.profileNavBtn{font-size:12px;padding:12px 5px}.profileModal{padding:15px}.profileTop{gap:10px}.profilePortrait{width:66px;height:66px}}
+
 </style>
 </head>
 <body><main class="shell">
@@ -99,6 +107,22 @@ async function openHeroProfile(id){
   const analysis=d.analysis||{};const strengths=(analysis.strengths||[]).map(x=>'<li>'+esc(x)+'</li>').join('');const weaknesses=(analysis.weaknesses||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
   const skins=(d.skins||[]).slice(0,12).map(s=>'<span class="tag">'+esc(s.name)+'</span>').join('');
   $('profileBody').innerHTML=(statHtml?'<section class="profileSection"><h3>Temel özellikler</h3><div class="profileStats">'+statHtml+'</div></section>':'')+(analysis.summary||analysis.analysis?'<section class="profileSection"><h3>Oynanış notu</h3><p class="small muted">'+esc(analysis.summary||analysis.analysis)+'</p></section>':'')+(strengths||weaknesses?'<section class="profileSection"><h3>Güçlü ve zayıf yönler</h3><div class="row" style="align-items:flex-start"><div style="flex:1"><b class="small">Güçlü</b><ul class="small">'+strengths+'</ul></div><div style="flex:1"><b class="small">Zayıf</b><ul class="small">'+weaknesses+'</ul></div></div></section>':'')+(skills?'<section class="profileSection"><h3>Yetenekler</h3>'+skills+'</section>':'')+(skins?'<section class="profileSection"><h3>Kostümler</h3><div class="tags">'+skins+'</div></section>':'')+'<p class="small muted">Kaynak: MLBBDex / Mobile Legends Wiki. Yetenek açıklamaları API tarafından sağlanan özgün metindir; API Türkçe dil seçeneği sunmadığından tam cümle çevirisi yapılmaz. “Metindeki terimler” alanı yalnızca eşleşen oyun terimlerinin editoryal Türkçe karşılığını gösterir.</p>';
+  const nav='<nav class="profileNav" aria-label="Kahraman detay bölümleri"><button type="button" class="profileNavBtn active" data-profile-target="profile-builds">Dizilimler</button><button type="button" class="profileNavBtn" data-profile-target="profile-skills">Yetenekler</button><button type="button" class="profileNavBtn" data-profile-target="profile-counters">Karşı eşyalar</button></nav>';
+  const body=$('profileBody');
+  body.innerHTML=nav+'<div id="profile-builds" class="profilePane"><div class="profileSection"><h3>Önerilen dizilimler</h3><div class="small muted">Gerçek oynanmış maç verileri · Mitik rütbe öncelikli</div><div id="profileBuildResults"><p class="loading">Dizilimler getiriliyor…</p></div></div></div><div id="profile-skills" class="profilePane hidden">'+body.innerHTML+'</div><div id="profile-counters" class="profilePane hidden"><div class="profileSection"><h3>Bu kahramana karşı eşya seçimi</h3><p class="small muted">Yetenek ve hasar açıklamalarındaki açık işaretlerden üretilen editoryal öneriler. Ölçülmüş istatistik değildir.</p><div id="profileCounterResults"><p class="loading">Karşı eşyalar hesaplanıyor…</p></div></div></div>';
+  const navButtons=body.querySelectorAll('[data-profile-target]');
+  navButtons.forEach(btn=>btn.addEventListener('click',()=>{navButtons.forEach(x=>x.classList.toggle('active',x===btn));body.querySelectorAll('.profilePane').forEach(p=>p.classList.toggle('hidden',p.id!==btn.dataset.profileTarget))}));
+  try{
+   let bp=state.buildCache.get(id);if(!bp){bp=api('/heroes/'+encodeURIComponent(id)+'/builds');state.buildCache.set(id,bp)}
+   const payload=await bp;const data=payload?.data??payload;let rows=[];
+   for(const [lane,groups] of Object.entries(data||{})){if(!groups)continue;const builds=Array.isArray(groups)?groups:(groups.mythic||groups.all||[]);for(const build of builds)rows.push({lane,build})}
+   rows=rows.slice(0,8);
+   $('profileBuildResults').innerHTML=rows.map((x,i)=>'<article class="result"><div class="row" style="justify-content:space-between"><b>'+esc(({Exp:'EXP',Gold:'Altın',Mid:'Orta',Jungle:'Orman',Roam:'Dolaşım'}[x.lane]||x.lane))+' · '+(i+1)+'. dizilim</b><span class="rate">'+(Number.isFinite(Number(x.build.winRate))?Number(x.build.winRate).toFixed(2)+'% galibiyet':'')+'</span></div><div class="profileBuildItems">'+(x.build.items||[]).map((it,j)=>'<span class="tag">'+(j+1)+'. '+esc(typeof it==='string'?it:(it.name||it.item||'Eşya'))+'</span>').join('')+'</div><p class="small muted">Amblem: '+esc(x.build.emblem?.name||x.build.emblem||'Belirtilmemiş')+' · Savaş büyüsü: '+esc(x.build.spell?.name||x.build.spell||'Belirtilmemiş')+'</p></article>').join('')||'<div class="empty">Bu kahraman için seçili rütbede oynanmış dizilim bulunamadı.</div>';
+  }catch(buildError){$('profileBuildResults').innerHTML='<div class="empty">Dizilim verisi şu anda alınamadı: '+esc(buildError.message)+'</div>'}
+  const hay=(name(h)+' '+roleText(h)+' '+flattenText(d.skills)+' '+flattenText(d.analysis)+' '+flattenText(d.specialties)+' '+flattenText(d.attackType)+' '+flattenText(d.damageType)).toLocaleLowerCase('en');
+  const found=[];for(const rule of counterRules){if(rule.signals.some(signal=>hay.includes(signal))){for(const itemName of rule.items){const key=rule.id+'|'+itemName;if(!found.some(x=>x.key===key))found.push({key,itemName,rule,enemies:[name(h)]})}}}
+  $('profileCounterResults').innerHTML=found.map(x=>itemCounterCard(x.itemName,x.rule,x.enemies)).join('')||'<div class="empty">Kaynak yetenek metninde güvenilir bir eşya kuralıyla eşleşen açık işaret bulunamadı. Rastgele öneri üretilmedi.</div>';
+
  }catch(e){$('profileBody').innerHTML='<div class="empty">Profil alınamadı: '+esc(e.message)+'</div>'}
 }
 $('profileClose').addEventListener('click',()=>$('profileOverlay').classList.remove('open'));
