@@ -28,7 +28,7 @@ assert.equal(new Set(glossary.map(term => term[0])).size, glossary.length, 'Tür
 assert.ok(source.includes('Promise.allSettled'), 'API uç noktaları birbirinden bağımsız yüklenmeli.');
 assert.ok(source.includes('function normalizeSearch(value)'), 'Türkçe karakter duyarsız arama normalizasyonu bulunmalı.');
 assert.ok(source.includes(".normalize('NFD')") && source.includes("replace(/ı/g,'i')"), 'Arama normalizasyonu Türkçe aksanları ve noktasız ı harfini ele almalı.');
-const normalizerMatch = source.match(/function normalizeSearch\\(value\\)\\{[\\s\\S]*?\\}/);
+const normalizerMatch = source.match(/function normalizeSearch\(value\)\{[\s\S]*?\}/);
 assert.ok(normalizerMatch, 'Türkçe arama normalizasyonu fonksiyonu ayrıştırılabilmeli.');
 const normalizeSearch = new Function(normalizerMatch[0]+'; return normalizeSearch;')();
 for (const [left, right] of [['ŞÖVALYE','sovalye'],['Işık','isik'],['Çığ','cig'],['GÖL','gol']]) {
