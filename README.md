@@ -54,7 +54,9 @@ API yanıtlarında yer alan kaynak atıfları korunmalıdır. Wiki kaynaklı olg
 ## Geliştirme / test
 Bu proje statik HTML/CSS/JS olarak çalışır; paket kurulumuna ihtiyaç duymaz. GitHub Pages veya başka bir HTTPS statik barındırma üzerinden yayınlanabilir. Tarayıcı CORS ve mobil Safari testleri yapılmadan üretim kararlılığı varsayılmamalıdır.
 
-## Yayına hazırlıkta kalan işler
-- Kalan eşya açıklamalarının kaynakla karşılaştırılarak kontrollü Türkçe yerelleştirilmesi; yama açıklamalarının kaynak metni korunur ve alan başlıkları Türkçeleştirilir
-- HTTPS barındırma kurulumu
-- Gerçek iPhone Safari üzerinde uçtan uca test ve cihaz uyumluluğu doğrulaması
+## Yayınlama
+`.github/workflows/deploy-pages.yml` GitHub Pages için elle başlatılabilen yayın iş akışıdır. GitHub'da Actions > Deploy DKN MLBB Counter Lab to GitHub Pages > Run workflow yoluyla `dkn-sifirdan-turkce` dalı seçilerek yayın başlatılır. İlk çalıştırmada GitHub Pages özelliğinin depo ayarlarında etkinleştirilmesi ve iş akışının gerekli Pages izinlerine sahip olması gerekir. İş akışı başarılı tamamlandığında Actions ortamında gerçek yayın URL'si görünür.
+
+## Kalan doğrulama işleri
+- 14 temel karşı eşyanın ayrıntılı etkileri Türkçe; diğer pasif/aktif açıklamaları kaynak metninde korunur ve kontrollü olarak çevrilmeye devam edilebilir.
+- Yayın sonrası gerçek iPhone Safari üzerinde uçtan uca test ve cihaz uyumluluğu doğrulaması gerekir.
