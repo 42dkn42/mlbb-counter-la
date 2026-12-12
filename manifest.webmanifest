@@ -15,5 +15,10 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
+  ],
+  "orientation": "portrait-primary",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
   ]
 }
