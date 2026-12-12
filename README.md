@@ -10,6 +10,7 @@ Türkçe, mobil öncelikli Mobile Legends: Bang Bang draft ve karşı seçim ara
 - Kahraman + koridor + rütbe bazlı oynanmış build kayıtları
 - Meta sıralaması: kazanma, yasaklama ve seçilme oranları; düşük örneklem uyarısı
 - Eşya kataloğu ve yama listesi
+- Takımını 5 kahramana kadar kurma ve rol/koridor dağılımı için editoryal kompozisyon kontrolü (istatistiksel sinerji değildir)
 - Mobil uyumlu arayüz, PWA manifesti ve çevrimdışı uygulama kabuğu
 
 ## Veri kaynağı
