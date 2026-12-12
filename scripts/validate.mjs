@@ -29,8 +29,18 @@ assert.ok(source.includes('Promise.allSettled'), 'API uç noktaları birbirinden
 assert.ok(source.includes('function formatRate(value)'), 'Eksik meta oranları güvenli biçimde gösterilmeli.');
 assert.ok(source.includes('formatRate(h.winRate)'), 'Kazanma oranı güvenli biçimlendirilmeli.');
 assert.equal((source.match(/\$\('refreshItemCounters'\)\.addEventListener\('click',loadItemCounters\);/g)||[]).length,1,'Eşya yenileme düğmesine tek olay dinleyicisi bağlanmalı.');
-assert.ok(sw.includes("dkn-mlbb-shell-v30"), 'PWA önbellek sürümü beklenen sürümde olmalı.');
+assert.ok(sw.includes("dkn-mlbb-shell-v31"), 'PWA önbellek sürümü beklenen sürümde olmalı.');
 assert.ok(source.includes('Kısmi Türkçe editoryal'), 'Eşya çevirilerinin kapsamı açıkça belirtilmeli.');
 assert.ok(source.includes('patchNotes') && source.includes('balance_changes'), 'Yama alanları için Türkçe etiketler genişletilmeli.');
 assert.ok(source.includes("'created_at','updated_at'"), 'Yama ayrıntılarında teknik metadata gizlenmeli.');
+const translationsMatch = source.match(/const itemTranslations=(\\{[\\s\\S]*?\\n\\};)/);
+assert.ok(translationsMatch, 'Karşı eşya Türkçe çeviri sözlüğü bulunmalı.');
+const translations = new Function('return '+translationsMatch[1])();
+assert.equal(Object.keys(translations).length, 14, '14 karşı eşya çeviri kaydı korunmalı.');
+for (const [slug, fields] of Object.entries(translations)) {
+  assert.ok(fields.summary, slug+' için Türkçe özet bulunmalı.');
+  assert.ok(fields.bonus || fields.passive || fields.active, slug+' için en az bir Türkçe etki alanı bulunmalı.');
+}
+assert.ok(source.includes("labels[value.toLocaleLowerCase('en-US')]"), 'Eşya kategorileri büyük/küçük harften bağımsız Türkçeleştirilmeli.');
+assert.ok(source.includes("itemTranslations[item.slug]?'<div class=\\\"tags\\\"><span class=\\\"tag\\\">Kısmi Türkçe editoryal"), 'Eşya ayrıntısında kısmi çeviri etiketi gösterilmeli.');
 console.log('DKN doğrulama başarılı: JavaScript, benzersiz kimlikler, 60+ terim, kısmi API yükleme, olay dinleyicileri, Türkçe etiketler ve PWA sürümü.');
