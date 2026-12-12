@@ -2,6 +2,9 @@ name: Deploy DKN MLBB Counter Lab to GitHub Pages
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - dkn-sifirdan-turkce
 
 permissions:
   contents: read
