@@ -10,12 +10,13 @@ Türkçe, mobil öncelikli Mobile Legends: Bang Bang draft ve karşı seçim ara
 - Rütbe seçilebilir, ölçülmüş karşılaşma verisinden karşı seçim önerileri
 - Kahraman + koridor + rütbe bazlı oynanmış build kayıtları
 - Meta sıralaması: kazanma, yasaklama ve seçilme oranları; düşük örneklem uyarısı
-- Türkçe eşya kataloğu: özellikler, pasif/aktif açıklamalar, tarifler, görseller ve kategori alanları (API yanıtında mevcutsa)
+- Türkçe eşya kataloğu: bonuslar, özel etkiler, pasif/aktif açıklamalar, tarifler, görseller ve kategori alanları (API yanıtında mevcutsa)
+- Ayrıntılı eşya penceresi ve aramalı Türkçe oyun terimleri sözlüğü
 - Tarayıcıda saklanan 6 yuvalı kişisel eşya dizilim oluşturucu; ölçülmüş build verisinden ayrı etiketlenir
 - Rakip kahramanların yetenek metinlerinden anahtar kelime çıkaran editoryal eşya karşılıkları (ölçülmüş maç istatistiği değildir)
 - Yama listesi ve seçilen sürüm için ayrıntılı notlar, yeni kahramanlar ve denge değişiklikleri (API yanıtında mevcutsa)
 - GitHub Actions ile JavaScript/HTML statik doğrulaması
-- Her ay MLBBDex kahraman, eşya, yama ve meta API erişilebilirlik kontrolü
+- Her push'ta MLBBDex kahraman, eşya, yama, meta, amblem ve savaş büyüsü API kontrolleri; varsayılan dala alındığında aylık zamanlanmış kontrol
 - Takımını 5 kahramana kadar kurma ve rol/koridor dağılımı için editoryal kompozisyon kontrolü (istatistiksel sinerji değildir)
 - Mobil uyumlu arayüz, PWA manifesti ve çevrimdışı uygulama kabuğu
 
@@ -49,7 +50,6 @@ Bu proje statik HTML/CSS/JS olarak çalışır; paket kurulumuna ihtiyaç duymaz
 
 ## Henüz yapılacaklar
 - Uygulama içi Türkçe terim sözlüğü ve eşya açıklamalarının yerelleştirilmesi
-- Eşya detay penceresi ve kapsamlı Türkçe terim sözlüğü
-- API doğrulama sonuçlarına göre eşya karşılık kurallarının kapsamını genişletme
+
 - Yama değişikliklerinin otomatik Türkçe yerelleştirilmesi
 - Uçtan uca iPhone Safari testi ve erişilebilirlik iyileştirmeleri
