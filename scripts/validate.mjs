@@ -46,7 +46,7 @@ assert.ok(source.includes('normalizeSearch(x.join(\' \'))'), 'Sözlük araması 
 assert.ok(source.includes('function formatRate(value)'), 'Eksik meta oranları güvenli biçimde gösterilmeli.');
 assert.ok(source.includes('formatRate(h.winRate)'), 'Kazanma oranı güvenli biçimlendirilmeli.');
 assert.equal((source.match(/\$\('refreshItemCounters'\)\.addEventListener\('click',loadItemCounters\);/g)||[]).length,1,'Eşya yenileme düğmesine tek olay dinleyicisi bağlanmalı.');
-assert.ok(sw.includes("dkn-mlbb-shell-v37"), 'PWA önbellek sürümü beklenen sürümde olmalı.');
+assert.ok(sw.includes("dkn-mlbb-shell-v38"), 'PWA önbellek sürümü beklenen sürümde olmalı.');
 assert.ok(source.includes('Kısmi Türkçe editoryal'), 'Eşya çevirilerinin kapsamı açıkça belirtilmeli.');
 assert.ok(source.includes('patchNotes') && source.includes('balance_changes'), 'Yama alanları için Türkçe etiketler genişletilmeli.');
 assert.ok(source.includes("'created_at','updated_at'"), 'Yama ayrıntılarında teknik metadata gizlenmeli.');
