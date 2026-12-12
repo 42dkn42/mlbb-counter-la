@@ -52,7 +52,7 @@ const extendedTranslations = new Function('return '+extensionMatch[1])();
 for (const [slug, fields] of Object.entries(extendedTranslations)) translations[slug] = { ...(translations[slug] || {}), ...fields };
 assert.equal(Object.keys(translations).length, 102, '102 eşyanın tamamında Türkçe ad ve özet bulunmalı.');
 for (const [slug, fields] of Object.entries(translations)) {
-  assert.ok(fields.summary && fields.nameTr, slug+' için Türkçe ad ve özet bulunmalı.');
+  assert.ok(fields.summary && fields.nameTr, slug+' için Türkçe ad ve özet veya kaynakta özet bulunmadığı bilgisi bulunmalı.');
 }
 assert.ok(source.includes("labels[value.toLocaleLowerCase('en-US')]"), 'Eşya kategorileri büyük/küçük harften bağımsız Türkçeleştirilmeli.');
 assert.ok(source.includes('itemTranslations[item.slug]?') && source.includes('Kısmi Türkçe editoryal'), 'Eşya ayrıntısında kısmi çeviri etiketi gösterilmeli.');
