@@ -11,7 +11,7 @@ Türkçe, mobil öncelikli Mobile Legends: Bang Bang draft ve karşı seçim ara
 - Kahraman + koridor + rütbe bazlı oynanmış build kayıtları
 - Meta sıralaması: kazanma, yasaklama ve seçilme oranları; düşük örneklem uyarısı
 - Eşya kataloğu: özellikler, pasif/aktif açıklamalar ve kategori alanları (API yanıtında mevcutsa)
-- Yama listesi
+- Yama listesi ve seçilen sürüm için ayrıntılı notlar, yeni kahramanlar ve denge değişiklikleri (API yanıtında mevcutsa)
 - Takımını 5 kahramana kadar kurma ve rol/koridor dağılımı için editoryal kompozisyon kontrolü (istatistiksel sinerji değildir)
 - Mobil uyumlu arayüz, PWA manifesti ve çevrimdışı uygulama kabuğu
 
@@ -45,6 +45,6 @@ Bu proje statik HTML/CSS/JS olarak çalışır; paket kurulumuna ihtiyaç duymaz
 
 ## Henüz yapılacaklar
 - Uygulama içi Türkçe terim sözlüğü ve eşya açıklamalarının yerelleştirilmesi
-- Yama detaylarının kahraman değişiklikleriyle gösterilmesi
 - Eşya detay penceresi ve Türkçe terim sözlüğü
+- Yama değişikliklerinin otomatik Türkçe yerelleştirilmesi
 - Uçtan uca iPhone Safari testi ve erişilebilirlik iyileştirmeleri
