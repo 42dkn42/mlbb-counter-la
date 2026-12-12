@@ -26,6 +26,8 @@ for (const [name, rows] of [['heroes',heroes],['items',items],['patches',patches
 console.log('Kaynak: '+(itemsPayload.source?.name||'yanıtta belirtilmemiş'));
 console.log('Ölçüm zamanı: '+(rankingsPayload.data?.measuredAt||'API yanıtında belirtilmemiş'));
 console.log('İlk eşya alanları: '+Object.keys(items[0]||{}).join(', '));
+console.log('Tam eşya kataloğu (yerelleştirme denetimi):');
+for (const item of items) console.log(JSON.stringify({slug:item.slug,name:item.name,category:item.category,summary:item.summary,bonus:item.bonus,unique:item.unique,passive:item.passive,active:item.active}));
 console.log('Örnek eşya: '+JSON.stringify(items[0]||{}).slice(0,700));
 console.log('Athena eşya adları: '+items.filter(x=>/athena/i.test(String(x.name||x.title||''))).map(x=>x.name||x.title).join(' | '));
 console.log('Savunma eşyaları: '+items.filter(x=>String(x.category||'').toLowerCase()==='defense').map(x=>x.name).join(' | '));
