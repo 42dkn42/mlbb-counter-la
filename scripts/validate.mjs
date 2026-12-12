@@ -34,7 +34,7 @@ assert.ok(glossaryMatch, 'Türkçe terim sözlüğü bulunamadı.');
 const glossary = new Function('return '+glossaryMatch[1])();
 assert.ok(glossary.length >= 60, 'Türkçe oyun sözlüğü en az 60 terim içermeli.');
 assert.equal(new Set(glossary.map(term => term[0])).size, glossary.length, 'Türkçe oyun sözlüğünde yinelenen kaynak terim olmamalı.');
-assert.ok(source.includes('Promise.allSettled'), 'API uç noktaları birbirinden bağımsız yüklenmeli.');
+assert.ok(source.includes('Promise.all(endpoints.map') && source.includes('endpoint.apply(payload)'), 'API uç noktaları birbirinden bağımsız yüklenmeli.');
 assert.ok(source.includes('function normalizeSearch(value)'), 'Türkçe karakter duyarsız arama normalizasyonu bulunmalı.');
 assert.ok(source.includes(".normalize('NFD')") && source.includes("replace(/ı/g,'i')"), 'Arama normalizasyonu Türkçe aksanları ve noktasız ı harfini ele almalı.');
 const normalizerMatch = source.match(/function normalizeSearch\(value\)\{[\s\S]*?\}/);
