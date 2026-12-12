@@ -12,9 +12,10 @@ const [heroesPayload, itemsPayload, patchesPayload, rankingsPayload, emblemsPayl
   get('heroes'), get('items?locale=en'), get('patches'), get('rankings'), get('emblems?locale=en'), get('spells?locale=en')
 ]);
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const translationMatch = html.match(/const itemTranslations=(\{[\s\S]*?\n\};)/);\nconst extensionMatch = html.match(/Object.assign\(itemTranslations,(\{[\s\S]*?\})\);/);
+const translationMatch = html.match(/const itemTranslations=(\{[\s\S]*?\n\};)/);\nconst extensionMatch = html.match(/for\(const \[slug,fields\] of Object\.entries\((\{[\s\S]*?\})\)\)\{itemTranslations\[slug\]=/);
 if (!translationMatch) throw new Error('Türkçe eşya çeviri sözlüğü bulunamadı');
-const translations = Object.assign(new Function('return '+translationMatch[1])(), extensionMatch ? new Function('return '+extensionMatch[1])() : {});
+const translations = new Function('return '+translationMatch[1])();
+if (extensionMatch) for (const [slug,fields] of Object.entries(new Function('return '+extensionMatch[1])())) translations[slug] = { ...(translations[slug]||{}), ...fields };
 const heroes = heroesPayload.data || [];
 const items = itemsPayload.data || [];
 const patches = patchesPayload.data || [];
