@@ -30,6 +30,7 @@ for (const name of wanted) {
   const match = items.find(x => String(x.name||x.title||'').toLowerCase() === name.toLowerCase());
   console.log('Eşya kataloğu '+name+': '+(match?'VAR':'YOK'));
   if (!match) missingItems.push(name);
+  if (match) console.log('Karşı eşya metni '+name+': '+JSON.stringify({slug:match.slug,summary:match.summary,bonus:match.bonus,passive:match.passive,active:match.active}).slice(0,650));
 }
 if (missingItems.length) throw new Error('Karşı eşya kurallarında katalogda bulunmayan adlar: '+missingItems.join(', '));
 const heroSlug = heroes[0]?.slug || 'argus';
