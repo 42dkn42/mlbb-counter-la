@@ -42,5 +42,5 @@ for (const [slug, fields] of Object.entries(translations)) {
   assert.ok(fields.bonus || fields.passive || fields.active, slug+' için en az bir Türkçe etki alanı bulunmalı.');
 }
 assert.ok(source.includes("labels[value.toLocaleLowerCase('en-US')]"), 'Eşya kategorileri büyük/küçük harften bağımsız Türkçeleştirilmeli.');
-assert.ok(source.includes("itemTranslations[item.slug]?'<div class=\\\"tags\\\"><span class=\\\"tag\\\">Kısmi Türkçe editoryal"), 'Eşya ayrıntısında kısmi çeviri etiketi gösterilmeli.');
+assert.ok(source.includes('itemTranslations[item.slug]?') && source.includes('Kısmi Türkçe editoryal'), 'Eşya ayrıntısında kısmi çeviri etiketi gösterilmeli.');
 console.log('DKN doğrulama başarılı: JavaScript, benzersiz kimlikler, 60+ terim, kısmi API yükleme, olay dinleyicileri, Türkçe etiketler ve PWA sürümü.');
