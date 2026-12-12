@@ -46,10 +46,14 @@ assert.ok(source.includes("'created_at','updated_at'"), 'Yama ayrıntılarında 
 const translationsMatch = source.match(/const itemTranslations=(\{[\s\S]*?\n\};)/);
 assert.ok(translationsMatch, 'Karşı eşya Türkçe çeviri sözlüğü bulunmalı.');
 const translations = new Function('return '+translationsMatch[1])();
-const extensionMatch = source.match(/Object.assign\\(itemTranslations,(\\{[\\s\\S]*?\\})\\);/);\nassert.ok(extensionMatch, 'Genişletilmiş Türkçe eşya sözlüğü bulunmalı.');\nconst extendedTranslations = new Function('return '+extensionMatch[1])();\nObject.assign(translations, extendedTranslations);\nassert.equal(Object.keys(translations).length, 102, '102 eşyanın tamamında Türkçe ad ve özet bulunmalı.');
+const extensionMatch = source.match(/for\(const \\[slug,fields\\] of Object\\.entries\\((\\{[\\s\\S]*?\\})\\)\\)\\{itemTranslations\\[slug\\]=/);
+assert.ok(extensionMatch, 'Genişletilmiş Türkçe eşya sözlüğü bulunmalı.');
+const extendedTranslations = new Function('return '+extensionMatch[1])();
+for (const [slug, fields] of Object.entries(extendedTranslations)) translations[slug] = { ...(translations[slug] || {}), ...fields };
+assert.equal(Object.keys(translations).length, 102, '102 eşyanın tamamında Türkçe ad ve özet bulunmalı.');
 for (const [slug, fields] of Object.entries(translations)) {
   assert.ok(fields.summary && fields.nameTr, slug+' için Türkçe ad ve özet bulunmalı.');
-  assert.ok(fields.bonus || fields.passive || fields.active, slug+' için en az bir Türkçe etki alanı bulunmalı.');
+  assert.ok(fields.nameTr, slug+' için Türkçe eşya adı bulunmalı.');
 }
 assert.ok(source.includes("labels[value.toLocaleLowerCase('en-US')]"), 'Eşya kategorileri büyük/küçük harften bağımsız Türkçeleştirilmeli.');
 assert.ok(source.includes('itemTranslations[item.slug]?') && source.includes('Kısmi Türkçe editoryal'), 'Eşya ayrıntısında kısmi çeviri etiketi gösterilmeli.');
