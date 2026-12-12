@@ -77,7 +77,7 @@ const slug=h=>h?.slug||h?.id||'';
 const name=h=>h?.name||h?.localized_name||h?.slug||'Bilinmeyen';
 function normalizeSearch(value){return String(value??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim()}
 const arr=d=>Array.isArray(d)?d:(Array.isArray(d?.data)?d.data:[]);
-async function api(path){const r=await fetch(API+path,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function api(path){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch(API+path,{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){if(e.name==='AbortError')throw new Error('İstek 15 saniyede yanıt vermedi');throw e}finally{clearTimeout(timer)}}
 function setStatus(ok,msg){$('statusDot').className='dot'+(ok?' ok':'');$('statusText').textContent=msg}
 function formatSourceDate(value){if(!value)return 'kaynakta belirtilmemiş';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Istanbul'})}
 function roleText(h){return Array.isArray(h.roles)?h.roles.join(' / '):(h.role||h.primary_role||'Rol belirtilmemiş')}function roleLabel(h){return roleText(h).split(' / ').map(x=>({Fighter:'Dövüşçü',Assassin:'Suikastçı',Mage:'Büyücü',Marksman:'Nişancı',Support:'Destek'}[x]||x)).join(' / ')}
@@ -798,26 +798,34 @@ async function loadBuilds(){if(!$('buildHero').value){$('buildResults').innerHTM
 
 async function loadAll(){
  setStatus(false,'Veriler yükleniyor…');
- const endpoints=[['kahramanlar',()=>api('/heroes')],['eşyalar',()=>api('/items?locale=en')],['yamalar',()=>api('/patches')],['meta',()=>api('/rankings')]];
- const results=await Promise.allSettled(endpoints.map(([,request])=>request()));
- const failures=[];
- results.forEach((result,index)=>{
-  const label=endpoints[index][0];
-  if(result.status!=='fulfilled'){failures.push(label);console.warn('DKN API '+label+' verisi alınamadı:',result.reason);return}
-  const payload=result.value;
-  if(index===0){state.heroes=arr(payload);$('heroCount').textContent=payload?.total??state.heroes.length}
-  if(index===1){state.items=arr(payload);$('itemCount').textContent=payload?.total??state.items.length}
-  if(index===2){state.patches=arr(payload);$('patchCount').textContent=payload?.total??state.patches.length}
-  if(index===3){state.rankings=payload?.data?.heroes||[];state.rankings.measuredAt=payload?.data?.measuredAt||''}
- });
- renderHeroes();renderDraftGrid();renderSlots();renderAllySlots();renderAllyGrid();renderItems();loadHeroPortraits();renderCustomBuild();renderTermGlossary();renderPatches();renderRankings();
- $('buildHero').innerHTML='<option value="">Kahraman seç</option>'+state.heroes.map(h=>'<option value="'+esc(slug(h))+'">'+esc(name(h))+'</option>').join('');
- state.lastFetch=new Date();$('updatedAt').textContent='Son başarılı veri kontrolü: '+state.lastFetch.toLocaleString('tr-TR');
- if(failures.length){setStatus(false,'Kısmi bağlantı · Eksik: '+failures.join(', '));$('catalogInfo').textContent=state.heroes.length+' kahraman · '+failures.length+' veri kaynağına erişilemedi'}
- else setStatus(true,'Tüm veri kaynakları bağlı');
- if(!state.heroes.length&&!state.items.length&&!state.patches.length&&!state.rankings.length){
-  $('heroGrid').innerHTML='<div class="empty">Veri kaynaklarına erişilemiyor. İnternet bağlantını kontrol edip “Veriyi yenile” düğmesine bas.</div>';
- }
+ $('catalogInfo').textContent='Kahraman listesi bekleniyor…';
+ const endpoints=[
+  {label:'kahramanlar',path:'/heroes',apply:payload=>{
+   state.heroes=arr(payload);$('heroCount').textContent=payload?.total??state.heroes.length;
+   renderHeroes();renderDraftGrid();renderSlots();renderAllySlots();renderAllyGrid();renderCustomBuild();
+   $('buildHero').innerHTML='<option value="">Kahraman seç</option>'+state.heroes.map(h=>'<option value="'+esc(slug(h))+'">'+esc(name(h))+'</option>').join('');
+   if(state.heroes.length)loadHeroPortraits();
+  }},
+  {label:'eşyalar',path:'/items?locale=en',apply:payload=>{state.items=arr(payload);$('itemCount').textContent=payload?.total??state.items.length;renderItems();renderTermGlossary()}},
+  {label:'yamalar',path:'/patches',apply:payload=>{state.patches=arr(payload);$('patchCount').textContent=payload?.total??state.patches.length;renderPatches()}},
+  {label:'meta',path:'/rankings',apply:payload=>{state.rankings=payload?.data?.heroes||[];state.rankings.measuredAt=payload?.data?.measuredAt||'';renderRankings()}}
+ ];
+ let completed=0;const failures=[];
+ await Promise.all(endpoints.map(async endpoint=>{
+  try{const payload=await api(endpoint.path);endpoint.apply(payload);completed++;state.lastFetch=new Date();$('updatedAt').textContent='Son başarılı veri kontrolü: '+state.lastFetch.toLocaleString('tr-TR');}
+  catch(error){failures.push(endpoint.label);console.warn('DKN API '+endpoint.label+' verisi alınamadı:',error);}
+  if(endpoint.label==='kahramanlar'&&!state.heroes.length){
+   $('heroGrid').innerHTML='<div class="empty">Kahraman listesi alınamadı. Bağlantı veya veri servisi yanıt vermedi. “Veriyi yenile” ile tekrar deneyebilirsin.</div>';
+   $('catalogInfo').textContent='Kahraman verisi alınamadı';
+  }
+  if(completed||failures.length){
+   setStatus(failures.length===0&&completed===endpoints.length,failures.length?'Kısmi bağlantı · Eksik: '+failures.join(', '):'Veriler yükleniyor…');
+   if(state.heroes.length)$('catalogInfo').textContent=state.heroes.length+' kahraman'+(failures.length?' · Eksik: '+failures.join(', '):'');
+  }
+ }));
+ if(!failures.length)setStatus(true,'Tüm veri kaynakları bağlı');
+ else setStatus(false,'Kısmi bağlantı · Eksik: '+failures.join(', '));
+ if(!completed){$('catalogInfo').textContent='Veri servisine ulaşılamadı';if(!state.heroes.length)$('heroGrid').innerHTML='<div class="empty">Veri kaynağına erişilemedi. İnternet bağlantını kontrol edip yeniden dene.</div>'}
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!=='view-'+b.dataset.tab))}));
 ['heroSearch','roleFilter','laneFilter'].forEach(id=>$(id).addEventListener('input',renderHeroes));$('draftSearch').addEventListener('input',renderDraftGrid);$('itemSearch').addEventListener('input',renderItems);$('itemCategory').addEventListener('change',renderItems);bindHeroClicks($('draftGrid'));$('allySearch').addEventListener('input',renderAllyGrid);$('allyGrid').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(!b)return;const id=b.dataset.hero;if(state.allies.includes(id)||state.allies.length>=5)return;state.allies.push(id);renderAllySlots();renderAllyGrid()});$('allySlots').addEventListener('click',e=>{const b=e.target.closest('[data-ally-remove]');if(!b)return;state.allies=state.allies.filter(id=>id!==b.dataset.allyRemove);renderAllySlots();renderAllyGrid()});$('clearAllies').addEventListener('click',()=>{state.allies=[];renderAllySlots();renderAllyGrid()});$('enemySlots').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;state.enemies=state.enemies.filter(x=>x!==b.dataset.remove);renderSlots();renderDraftGrid()});$('clearDraft').addEventListener('click',()=>{state.enemies=[];renderSlots();renderDraftGrid();$('analysisResults').innerHTML='<div class="empty">Rakip seçimi temizlendi.</div>'});$('analyzeBtn').addEventListener('click',analyze);$('clearDraft').addEventListener('click',()=>{if($('itemCounterResults'))loadItemCounters()});$('refreshBtn').addEventListener('click',loadAll);$('loadBuilds').addEventListener('click',loadBuilds);$('refreshItemCounters').addEventListener('click',loadItemCounters);
