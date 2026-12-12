@@ -47,4 +47,8 @@ for (const [slug, fields] of Object.entries(translations)) {
 }
 assert.ok(source.includes("labels[value.toLocaleLowerCase('en-US')]"), 'Eşya kategorileri büyük/küçük harften bağımsız Türkçeleştirilmeli.');
 assert.ok(source.includes('itemTranslations[item.slug]?') && source.includes('Kısmi Türkçe editoryal'), 'Eşya ayrıntısında kısmi çeviri etiketi gösterilmeli.');
+assert.ok(source.includes('Toplam Fiziksel Savunmanın %2’si') && source.includes('kahraman seviyen × 120'), 'Blade Armor ve Rose Gold Meteor formülleri kaynakla uyumlu olmalı.');
+assert.ok(source.includes('5 + kahraman seviyen başına 1 Büyü Savunması'), 'Radiant Armor seviye katsayısını göstermeli.');
+assert.ok(source.includes('tetikleyen hasar da dâhil'), 'Valkyrie’s Shield tetikleyen hasarı da kapsamalı.');
+assert.ok(source.includes('%[20 + Toplam Canının %0,2’si]') && source.includes('2 saniye içinde azami Canının %20’sini'), 'Twilight Armor ve Chastise Pauldron etkileri doğru süre ve formülle gösterilmeli.');
 console.log('DKN doğrulama başarılı: JavaScript, benzersiz kimlikler, 60+ terim, kısmi API yükleme, olay dinleyicileri, Türkçe etiketler ve PWA sürümü.');
