@@ -1,15 +1,43 @@
 const base = 'https://mlbbdex.com/api/v1';
-const endpoints = ['heroes','items?locale=en','patches','rankings'];
-for (const endpoint of endpoints) {
-  const response = await fetch(base+'/'+endpoint, {
+async function get(path) {
+  const response = await fetch(base+'/'+path, {
     headers: { accept: 'application/json' },
     signal: AbortSignal.timeout(20000)
   });
-  if (!response.ok) throw new Error(endpoint+' HTTP '+response.status);
-  const payload = await response.json();
-  const data = payload?.data;
-  const count = Array.isArray(data) ? data.length : Array.isArray(data?.heroes) ? data.heroes.length : 0;
-  if (!count) throw new Error(endpoint+' boş veya beklenmeyen yanıt');
-  console.log(endpoint+': '+count+' kayıt'+(payload?.source?.name?' · kaynak '+payload.source.name:''));
-  if (endpoint==='rankings') console.log('Ölçüm zamanı: '+(data?.measuredAt||'API yanıtında belirtilmemiş'));
+  if (!response.ok) throw new Error(path+' HTTP '+response.status);
+  return response.json();
+}
+const [heroesPayload, itemsPayload, patchesPayload, rankingsPayload, emblemsPayload, spellsPayload] = await Promise.all([
+  get('heroes'), get('items?locale=en'), get('patches'), get('rankings'), get('emblems?locale=en'), get('spells?locale=en')
+]);
+const heroes = heroesPayload.data || [];
+const items = itemsPayload.data || [];
+const patches = patchesPayload.data || [];
+const rankings = rankingsPayload.data?.heroes || [];
+for (const [name, rows] of [['heroes',heroes],['items',items],['patches',patches],['rankings',rankings],['emblems',emblemsPayload.data||[]],['spells',spellsPayload.data||[]]]) {
+  if (!rows.length) throw new Error(name+' boş veya beklenmeyen yanıt');
+  console.log(name+': '+rows.length+' kayıt');
+}
+console.log('Kaynak: '+(itemsPayload.source?.name||'yanıtta belirtilmemiş'));
+console.log('Ölçüm zamanı: '+(rankingsPayload.data?.measuredAt||'API yanıtında belirtilmemiş'));
+console.log('İlk eşya alanları: '+Object.keys(items[0]||{}).join(', '));
+const wanted = ['Dominance Ice','Sea Halberd','Necklace of Durance','Blade Armor','Wind of Nature','Antique Cuirass','Athena\'s Shield','Radiant Armor','Tough Boots','Rose Gold Meteor','Malefic Roar','Divine Glaive'];
+for (const name of wanted) {
+  const match = items.find(x => String(x.name||x.title||'').toLowerCase() === name.toLowerCase());
+  console.log('Eşya kataloğu '+name+': '+(match?'VAR':'YOK'));
+}
+const heroSlug = heroes[0]?.slug || 'argus';
+const [profile,counters,builds] = await Promise.all([
+  get('heroes/'+encodeURIComponent(heroSlug)),
+  get('heroes/'+encodeURIComponent(heroSlug)+'/counters'),
+  get('heroes/'+encodeURIComponent(heroSlug)+'/builds')
+]);
+console.log('Örnek kahraman '+heroSlug+' profil alanları: '+Object.keys(profile.data||profile).join(', '));
+console.log('Örnek karşılaşma alanları: '+Object.keys(counters.data||counters).join(', '));
+console.log('Örnek build koridorları: '+Object.keys(builds.data||builds).join(', '));
+const latestPatch = patches[0];
+const version = latestPatch?.version || latestPatch?.slug || latestPatch?.name;
+if (version) {
+  const detail = await get('patches/'+encodeURIComponent(version)+'?locale=en');
+  console.log('Son yama '+version+' ayrıntı alanları: '+Object.keys(detail.data||detail).join(', '));
 }
