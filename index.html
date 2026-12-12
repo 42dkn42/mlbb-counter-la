@@ -651,7 +651,7 @@ for(const [slug,fields] of Object.entries({
   'summary': "Yüksek canlı rakiplere karşı",
   'bonus': "+75 Büyü Gücü, +400 Mana, +10% Bekleme Süresi Azaltma"
  }
-})){itemTranslations[slug]={...(itemTranslations[slug]||{}),...fields};}
+})){const previous=itemTranslations[slug]||{};itemTranslations[slug]={...previous,...fields,summary:fields.summary==='Temel özellik ve istatistik sağlayan ekipman.'?(previous.summary||'Kaynakta kısa özet yok.'):fields.summary};}
 
 const statTranslations={"Physical Attack":"Fiziksel Saldırı","Magic Power":"Büyü Gücü","Physical Defense":"Fiziksel Savunma","Magic Defense":"Büyü Savunması","HP Regen":"Can Yenilenmesi","HP":"Can","Mana Regen":"Mana Yenilenmesi","Mana":"Mana","Movement Speed":"Hareket Hızı","Attack Speed":"Saldırı Hızı","Crit Chance":"Kritik Şansı","Crit Damage":"Kritik Hasar","Cooldown Reduction":"Bekleme Süresi Azaltma","Physical Penetration":"Fiziksel Delme","Magic Penetration":"Büyü Delmesi","Spell Vamp":"Beceri Can Çalması","Lifesteal":"Can Çalma","Magic Lifesteal":"Büyü Can Çalması","Hybrid Lifesteal":"Hibrit Can Çalması","Adaptive Attack":"Uyarlanabilir Saldırı","Healing Effect":"İyileştirme Etkisi","Slow Reduction":"Yavaşlatma Süresi Azaltma"};
 function trStats(value){if(!value)return value;let s=String(value);for(const [a,b] of Object.entries(statTranslations))s=s.replaceAll(a,b);return s.replace(/(\\d+(?:\\.\\d+)?)% Crit Chance/g,'$1% Kritik Şansı').replace(/(\\d+(?:\\.\\d+)?)% Crit Damage/g,'$1% Kritik Hasar');}
