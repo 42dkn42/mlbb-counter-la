@@ -26,7 +26,7 @@
 @media(max-width:520px){.profileNavBtn{font-size:12px;padding:12px 5px}.profileModal{padding:15px}.profileTop{gap:10px}.profilePortrait{width:66px;height:66px}}
 
 
-.matchupGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.matchupCard{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;border:1px solid var(--line);background:#111c2e;border-radius:13px}.matchupPortrait{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:12px;background:#263b58}.matchupFallback{display:grid;place-items:center;color:var(--cyan);font-weight:900}.matchupInfo{display:flex;flex-direction:column;gap:3px;min-width:0}.matchupInfo b{font-size:13px}.matchupValue{font-weight:850;font-size:13px}.matchupValue.positive{color:var(--green)}.matchupValue.negative{color:var(--red)}.itemVisualRow{display:flex;align-items:flex-start;gap:12px}.itemVisual{width:58px;height:58px;object-fit:contain;flex:0 0 58px;border-radius:12px;background:#1a2940;padding:5px}.itemVisualContent{min-width:0;flex:1}.buildItemVisual{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);background:#18263b;border-radius:10px;font-size:11px}.buildItemVisual img{width:28px;height:28px;object-fit:contain}
+.matchupCard{width:100%;font:inherit;text-align:left;color:var(--text);cursor:pointer;transition:border-color .15s,background .15s}.matchupCard:hover,.matchupCard:focus-visible{border-color:var(--cyan);background:#183146;outline:none}.matchupGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.matchupCard{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;border:1px solid var(--line);background:#111c2e;border-radius:13px}.matchupPortrait{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:12px;background:#263b58}.matchupFallback{display:grid;place-items:center;color:var(--cyan);font-weight:900}.matchupInfo{display:flex;flex-direction:column;gap:3px;min-width:0}.matchupInfo b{font-size:13px}.matchupValue{font-weight:850;font-size:13px}.matchupValue.positive{color:var(--green)}.matchupValue.negative{color:var(--red)}.itemVisualRow{display:flex;align-items:flex-start;gap:12px}.itemVisual{width:58px;height:58px;object-fit:contain;flex:0 0 58px;border-radius:12px;background:#1a2940;padding:5px}.itemVisualContent{min-width:0;flex:1}.buildItemVisual{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);background:#18263b;border-radius:10px;font-size:11px}.buildItemVisual img{width:28px;height:28px;object-fit:contain}
 </style>
 </head>
 <body><main class="shell">
@@ -50,7 +50,7 @@
 
 <div class="profileOverlay" id="profileOverlay" role="dialog" aria-modal="true" aria-labelledby="profileName">
  <article class="profileModal">
-  <div class="profileTop"><img id="profilePortrait" class="profilePortrait" alt=""><div><div class="eyebrow">KAHRAMAN PROFİLİ</div><h2 id="profileName">Yükleniyor…</h2><div id="profileTags" class="tags"></div></div><button class="profileClose" id="profileClose" aria-label="Profili kapat">Kapat ✕</button></div>
+  <div class="profileTop"><img id="profilePortrait" class="profilePortrait" alt=""><div><div class="eyebrow">KAHRAMAN PROFİLİ</div><h2 id="profileName">Yükleniyor…</h2><div id="profileTags" class="tags"></div></div><button class="profileClose" id="profileBack" aria-label="Önceki kahramana dön" hidden>← Geri</button><button class="profileClose" id="profileClose" aria-label="Profili kapat">Kapat ✕</button></div>
   <div id="profileBody"><p class="loading">Kahraman bilgileri getiriliyor…</p></div>
  </article>
 </div>
@@ -70,7 +70,7 @@
 </main>
 <script>
 const API='https://mlbbdex.com/api/v1';
-const state={heroes:[],items:[],patches:[],rankings:[],enemies:[],allies:[],counterCache:new Map(),buildCache:new Map(),profileCache:new Map(),heroPortraitsLoading:false,lastFetch:null};
+const state={heroes:[],items:[],patches:[],rankings:[],enemies:[],allies:[],counterCache:new Map(),buildCache:new Map(),profileCache:new Map(),heroPortraitsLoading:false,profileStack:[],currentProfileId:null,lastFetch:null};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=h=>h?.slug||h?.id||'';
@@ -105,8 +105,11 @@ function renderComposition(){const picked=state.allies.map(id=>state.heroes.find
 
 
 function assetUrl(path){return path?(String(path).startsWith('http')?path:'https://mlbbdex.com'+(String(path).startsWith('/')?path:'/'+path)):''}
-async function openHeroProfile(id){
+async function openHeroProfile(id, navigation='root'){
  const h=state.heroes.find(x=>slug(x)===id);if(!h)return;
+ if(navigation==='matchup'&&state.currentProfileId&&state.currentProfileId!==id)state.profileStack.push(state.currentProfileId);
+ else if(navigation==='root')state.profileStack=[];
+ state.currentProfileId=id;$('profileBack').hidden=!state.profileStack.length;
  $('profileOverlay').classList.add('open');$('profileName').textContent=name(h);$('profileTags').innerHTML='<span class="tag">'+esc(roleLabel(h))+'</span><span class="tag">'+esc(laneLabel(h))+'</span>';$('profileBody').innerHTML='<p class="loading">Kahraman bilgileri getiriliyor…</p>';
  try{
   const response=await api('/heroes/'+encodeURIComponent(id));const d=response?.data??response;
@@ -139,6 +142,8 @@ async function openHeroProfile(id){
 
  }catch(e){$('profileBody').innerHTML='<div class="empty">Profil alınamadı: '+esc(e.message)+'</div>'}
 }
+$('profileBack').addEventListener('click',()=>{const previous=state.profileStack.pop();if(previous)openHeroProfile(previous,'restore');$('profileBack').hidden=!state.profileStack.length});
+$('profileMatchupResults').addEventListener('click',e=>{const card=e.target.closest('[data-matchup-hero]');if(card)openHeroProfile(card.dataset.matchupHero,'matchup')});
 $('profileClose').addEventListener('click',()=>$('profileOverlay').classList.remove('open'));
 $('profileOverlay').addEventListener('click',e=>{if(e.target===$('profileOverlay'))$('profileOverlay').classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){['profileOverlay','patchDetailOverlay','itemDetailOverlay'].forEach(id=>$(id)?.classList.remove('open'))}});
@@ -148,7 +153,7 @@ function bindHeroClicks(container){container.addEventListener('click',e=>{const 
 async function getCounters(id){if(state.counterCache.has(id))return state.counterCache.get(id);const p=api('/heroes/'+encodeURIComponent(id)+'/counters').catch(()=>null);state.counterCache.set(id,p);return p}
 function counterRows(payload,rank){const root=payload?.data??payload;const group=root?.[rank]||root?.all||root;return Array.isArray(group?.weak)?group.weak:[]}
 function rowHeroId(r){return r.slug||r.hero?.slug||r.id||''}
-function matchupHeroCard(row,kind){const h=state.heroes.find(x=>slug(x)===rowHeroId(row));const img=h?portrait(h):'';const value=Number(row.advantage);const label=kind==='strong'?'Bu kahraman avantajlı':'Rakip avantajlı';return '<article class="matchupCard">'+(img?'<img class="matchupPortrait" src="'+esc(img)+'" alt="'+esc(h?name(h):rowHeroId(row))+'" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="matchupPortrait matchupFallback">'+esc((h?name(h):rowHeroId(row)).slice(0,2).toUpperCase())+'</div>')+'<div class="matchupInfo"><b>'+esc(h?name(h):rowHeroId(row))+'</b><span class="small muted">'+esc(h?roleLabel(h):'Rol bilgisi yok')+'</span><span class="matchupValue '+(kind==='strong'?'positive':'negative')+'">'+(value>0?'+':'')+value.toFixed(1)+' puan</span><span class="small muted">'+label+'</span></div></article>'}
+function matchupHeroCard(row,kind){const id=rowHeroId(row);const h=state.heroes.find(x=>slug(x)===id);const img=h?portrait(h):'';const value=Number(row.advantage);const label=kind==='strong'?'Bu kahraman avantajlı':'Rakip avantajlı';return '<button type="button" class="matchupCard" data-matchup-hero="'+esc(id)+'" aria-label="'+esc((h?name(h):id)+' kahramanının ayrıntılarını aç')+'">'+(img?'<img class="matchupPortrait" src="'+esc(img)+'" alt="'+esc(h?name(h):rowHeroId(row))+'" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="matchupPortrait matchupFallback">'+esc((h?name(h):rowHeroId(row)).slice(0,2).toUpperCase())+'</div>')+'<div class="matchupInfo"><b>'+esc(h?name(h):rowHeroId(row))+'</b><span class="small muted">'+esc(h?roleLabel(h):'Rol bilgisi yok')+'</span><span class="matchupValue '+(kind==='strong'?'positive':'negative')+'">'+(value>0?'+':'')+value.toFixed(1)+' puan</span><span class="small muted">'+label+'</span></div></button>'}
 async function loadHeroMatchups(id){const root=$('profileMatchupResults');if(!root)return;root.innerHTML='<p class="loading">Ölçülmüş eşleşmeler yükleniyor…</p>';try{const payload=await getCounters(id);const data=payload?.data??payload;const rank=$('profileMatchupRank')?.value||'mythic';const group=data?.[rank]||data?.all||{};const strong=Array.isArray(group.strong)?group.strong:[];const weak=Array.isArray(group.weak)?group.weak:[];const winRate=Number(group.winRate);root.innerHTML='<div class="small muted">'+(Number.isFinite(winRate)?'Bu rütbedeki temel galibiyet oranı: '+winRate.toFixed(1)+'% · ':'')+'Rütbe: '+esc(({mythic:'Mitik',all:'Tüm rütbeler',epic:'Destansı',legend:'Efsane',honor:'Efsane Onuru',glory:'Efsane Görkemi'}[rank]||rank))+'</div><section class="profileSection"><h3>Güçlü olduğu eşleşmeler</h3><p class="small muted">Bu kahramanın karşısında daha düşük performans gösteren rakipler.</p><div class="matchupGrid">'+(strong.map(x=>matchupHeroCard(x,'strong')).join('')||'<div class="empty">Bu rütbede güçlü eşleşme verisi yok.</div>')+'</div></section><section class="profileSection"><h3>Zorlandığı eşleşmeler</h3><p class="small muted">Bu kahramana karşı daha yüksek performans gösteren rakipler.</p><div class="matchupGrid">'+(weak.map(x=>matchupHeroCard(x,'weak')).join('')||'<div class="empty">Bu rütbede zayıf eşleşme verisi yok.</div>')+'</div></section><p class="small muted">Kaynak: MLBBDex / sıralı maç istatistikleri. Avantaj değerleri yüzde puan farkıdır; oyuncu becerisi, takım kompozisyonu ve koridor koşulları sonucu değiştirebilir.</p>'}catch(e){root.innerHTML='<div class="empty">Eşleşme verisi alınamadı: '+esc(e.message)+'</div>'}}
 function rowGap(r){const n=Number(r.advantage);return Number.isFinite(n)&&n<0?-n:null}
 
