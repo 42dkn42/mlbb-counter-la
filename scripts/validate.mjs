@@ -46,7 +46,7 @@ assert.ok(source.includes("'created_at','updated_at'"), 'Yama ayrıntılarında 
 const translationsMatch = source.match(/const itemTranslations=(\{[\s\S]*?\n\};)/);
 assert.ok(translationsMatch, 'Karşı eşya Türkçe çeviri sözlüğü bulunmalı.');
 const translations = new Function('return '+translationsMatch[1])();
-const extensionMatch = source.match(/for\(const \\[slug,fields\\] of Object\\.entries\\((\\{[\\s\\S]*?\\})\\)\\)\\{itemTranslations\\[slug\\]=/);
+const extensionMatch = source.match(/for\(const \[slug,fields\] of Object\.entries\((\{[\s\S]*?\})\)\)\{itemTranslations\[slug\]=/);
 assert.ok(extensionMatch, 'Genişletilmiş Türkçe eşya sözlüğü bulunmalı.');
 const extendedTranslations = new Function('return '+extensionMatch[1])();
 for (const [slug, fields] of Object.entries(extendedTranslations)) translations[slug] = { ...(translations[slug] || {}), ...fields };
