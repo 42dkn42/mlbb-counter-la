@@ -69,7 +69,8 @@
 <footer class="footer">DKN MLBB Counter Lab · Bağımsız topluluk projesi. MLBB ve ilgili görsel/marka varlıkları hak sahiplerine aittir. API kaynağı: <a href="https://mlbbdex.com/en/api-doc" target="_blank" rel="noopener">MLBBDex Public API</a>. <span id="updatedAt"></span></footer>
 </main>
 <script>
-const API='./data';
+const NATIVE_APP=!!window.Capacitor?.isNativePlatform?.();
+const API=NATIVE_APP?'https://42dkn42.github.io/mlbb-counter-la/data':'./data';
 const state={heroes:[],items:[],patches:[],rankings:[],enemies:[],allies:[],counterCache:new Map(),buildCache:new Map(),profileCache:new Map(),heroPortraitsLoading:false,profileStack:[],currentProfileId:null,lastFetch:null};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -77,19 +78,32 @@ const slug=h=>h?.slug||h?.id||'';
 const name=h=>h?.name||h?.localized_name||h?.slug||'Bilinmeyen';
 function normalizeSearch(value){return String(value??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim()}
 const arr=d=>Array.isArray(d)?d:(Array.isArray(d?.data)?d.data:[]);
-function localDataPath(path){
+function localDataPath(path,base=API){
  const clean=String(path).split('?')[0];
- if(clean==='/heroes')return API+'/heroes.json';
- if(clean==='/items')return API+'/items.json';
- if(clean==='/patches')return API+'/patches.json';
- if(clean==='/rankings')return API+'/rankings.json';
+ if(clean==='/heroes')return base+'/heroes.json';
+ if(clean==='/items')return base+'/items.json';
+ if(clean==='/patches')return base+'/patches.json';
+ if(clean==='/rankings')return base+'/rankings.json';
  let match=clean.match(/^\/heroes\/([^/]+)(?:\/(builds|counters))?$/);
- if(match){const id=encodeURIComponent(decodeURIComponent(match[1]));return API+'/heroes/'+id+'/'+(match[2]||'detail')+'.json'}
+ if(match){const id=encodeURIComponent(decodeURIComponent(match[1]));return base+'/heroes/'+id+'/'+(match[2]||'detail')+'.json'}
  match=clean.match(/^\/patches\/([^/]+)$/);
- if(match)return API+'/patches/'+encodeURIComponent(decodeURIComponent(match[1]))+'.json';
- throw new Error('Yerel veri dosyası eşleştirilemedi: '+clean);
+ if(match)return base+'/patches/'+encodeURIComponent(decodeURIComponent(match[1]))+'.json';
+ throw new Error('Veri dosyası eşleştirilemedi: '+clean);
 }
-async function api(path){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch(localDataPath(path),{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'});if(!r.ok)throw new Error('Yerel veri HTTP '+r.status+' ('+path+')');return await r.json()}catch(e){if(e.name==='AbortError')throw new Error('Yerel veri isteği 15 saniyede yanıt vermedi');throw e}finally{clearTimeout(timer)}}
+async function requestData(url,path){
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);
+ try{const r=await fetch(url,{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'});if(!r.ok)throw new Error('Veri HTTP '+r.status+' ('+path+')');return await r.json()}
+ catch(e){if(e.name==='AbortError')throw new Error('Veri isteği 15 saniyede yanıt vermedi');throw e}
+ finally{clearTimeout(timer)}
+}
+async function api(path){
+ try{return await requestData(localDataPath(path),path)}
+ catch(error){
+  if(!NATIVE_APP)throw error;
+  console.warn('Çevrimiçi veri alınamadı; paketteki son kayıt kullanılacak:',error);
+  return requestData(localDataPath(path,'./data'),path);
+ }
+}
 function setStatus(ok,msg){$('statusDot').className='dot'+(ok?' ok':'');$('statusText').textContent=msg}
 function formatSourceDate(value){if(!value)return 'kaynakta belirtilmemiş';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Istanbul'})}
 function roleText(h){return Array.isArray(h.roles)?h.roles.join(' / '):(h.role||h.primary_role||'Rol belirtilmemiş')}function roleLabel(h){return roleText(h).split(' / ').map(x=>({Fighter:'Dövüşçü',Assassin:'Suikastçı',Mage:'Büyücü',Marksman:'Nişancı',Support:'Destek'}[x]||x)).join(' / ')}
