@@ -1,4 +1,4 @@
-const CACHE='dkn-mlbb-shell-v41';
+const CACHE='dkn-mlbb-shell-v42';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 
 self.addEventListener('install',event=>{
