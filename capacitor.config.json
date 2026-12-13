@@ -1,0 +1,10 @@
+{
+  "appId": "com.dkninnovasyon.mlbbcounterlab",
+  "appName": "DKN MLBB Counter Lab",
+  "webDir": "native/www",
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#090e1b",
+    "preferredContentMode": "mobile"
+  }
+}
