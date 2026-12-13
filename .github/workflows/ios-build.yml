@@ -1,0 +1,66 @@
+name: DKN MLBB Counter Lab iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dkn-ios-app
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dkn-ios-build
+  cancel-in-progress: true
+
+jobs:
+  ios-simulator-build:
+    name: Prepare and validate iOS app
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Check out iOS app branch
+        uses: actions/checkout@v4
+        with:
+          ref: dkn-ios-app
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm install
+
+      - name: Download complete MLBB data snapshot
+        run: node scripts/sync-data.mjs
+
+      - name: Prepare native web bundle
+        run: npm run prepare:native
+
+      - name: Add Capacitor iOS project
+        run: npx cap add ios
+
+      - name: Sync native iOS project
+        run: npx cap sync ios
+
+      - name: Build iOS Simulator app (unsigned validation)
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Upload iOS Simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: DKN-MLBB-iOS-Simulator
+          path: build/DerivedData/Build/Products/Release-iphonesimulator/App.app
+          if-no-files-found: error
+          retention-days: 14
