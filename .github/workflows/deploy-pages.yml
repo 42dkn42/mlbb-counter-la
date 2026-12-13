@@ -2,6 +2,9 @@ name: Deploy DKN MLBB Counter Lab to GitHub Pages
 
 on:
   workflow_dispatch:
+  schedule:
+    # GitHub zamanlayıcısı UTC kullanır; her 6 saatte bir veri yenile ve yayınla.
+    - cron: '17 */6 * * *'
 
 permissions:
   contents: read
@@ -14,22 +17,33 @@ concurrency:
 
 jobs:
   deploy:
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out selected branch
+      - name: Geliştirme dalındaki uygulamayı al
         uses: actions/checkout@v4
+        with:
+          ref: dkn-sifirdan-turkce
 
-      - name: Configure GitHub Pages
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: GitHub Pages ayarlarını yap
         uses: actions/configure-pages@v5
 
-      - name: Upload static application
+      - name: MLBBDex verilerini indir ve aynı kaynaktan sun
+        run: node scripts/sync-data.mjs
+
+      - name: Uygulamayı Pages paketi olarak hazırla
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
 
-      - name: Publish to GitHub Pages
+      - name: GitHub Pages üzerinde yayınla
         id: deployment
         uses: actions/deploy-pages@v4
