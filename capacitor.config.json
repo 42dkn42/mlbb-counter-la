@@ -6,5 +6,10 @@
     "contentInset": "automatic",
     "backgroundColor": "#090e1b",
     "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
   }
 }
