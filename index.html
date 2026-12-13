@@ -159,7 +159,7 @@ $('profileBody').addEventListener('click',e=>{const card=e.target.closest('[data
 $('profileClose').addEventListener('click',()=>$('profileOverlay').classList.remove('open'));
 $('profileOverlay').addEventListener('click',e=>{if(e.target===$('profileOverlay'))$('profileOverlay').classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){['profileOverlay','patchDetailOverlay','itemDetailOverlay'].forEach(id=>$(id)?.classList.remove('open'))}});
-$('heroGrid').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(b)openHeroProfile(b.dataset.hero)});
+$('heroGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-hero]');if(!b)return;e.preventDefault();e.stopPropagation();openHeroProfile(b.dataset.hero)},true);
 
 function bindHeroClicks(container){container.addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(!b)return;const id=b.dataset.hero;if(state.enemies.includes(id))return;if(state.enemies.length>=5)return;state.enemies.push(id);renderSlots();renderDraftGrid()})}
 async function getCounters(id){if(state.counterCache.has(id))return state.counterCache.get(id);const p=api('/heroes/'+encodeURIComponent(id)+'/counters').catch(()=>null);state.counterCache.set(id,p);return p}
